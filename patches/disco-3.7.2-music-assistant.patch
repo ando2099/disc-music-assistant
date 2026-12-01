@@ -1,0 +1,4093 @@
+diff --git a/ui/Makefile b/ui/Makefile
+index f3dd0be..1e5b673 100644
+--- a/ui/Makefile
++++ b/ui/Makefile
+@@ -33,6 +33,7 @@ LDLIBS  := -lm -lrt
+ LVGL_SRCS := $(sort $(shell find $(LVGL)/src -name "*.c"))   # sorted: find order depends on the disk, link order must not
+ APP_SRCS  := $(APP)/font_simple_nunito_28.c $(APP)/font_simple_nunito_32.c $(APP)/font_simple_nunito_38.c  $(APP)/font_simple_icons_36.c  $(APP)/font_simple_icons_80.c  $(APP)/font_simple_nunito_26.c $(APP)/font_simple_nunito_36.c  $(APP)/simple_theme.c  $(APP)/null_theme.c $(APP)/null_menu.c $(APP)/null_transport_icons.c $(APP)/font_null.c $(APP)/font_null_music.c $(APP)/font_null_jersey.c $(APP)/battery.c $(APP)/eqpreset.c $(APP)/eqprofile.c $(APP)/main.c $(APP)/sdio.c $(APP)/font_cjk_extra_16.c $(APP)/playstate.c $(APP)/fb_pan.c $(APP)/ipc.c $(APP)/ui.c $(APP)/art.c $(APP)/screenmgr.c $(APP)/home.c $(APP)/home_shortcuts.c $(APP)/library.c $(APP)/musicdb.c $(APP)/settings.c $(APP)/power.c $(APP)/controls.c $(APP)/config.c $(APP)/anim.c $(APP)/search.c $(APP)/saver.c $(APP)/quicksettings.c $(APP)/songinfo.c $(APP)/npmenus.c $(APP)/eqcustom.c $(APP)/apps.c $(APP)/menu_apps.c $(APP)/appshelf.c $(APP)/sphere_ui.c $(APP)/songsphere/sphere.c $(APP)/songsphere/ssdb.c $(APP)/stats.c $(APP)/kbinput.c $(APP)/playlistview.c $(APP)/folderbrowser.c $(APP)/multipick.c $(APP)/crashlog.c $(APP)/books.c $(APP)/upnext.c $(APP)/shufhist.c $(APP)/datetime.c $(APP)/i18n.c $(APP)/i18n_tables.c $(APP)/theme.c $(APP)/theme_kit.c $(APP)/theme_defs.c $(APP)/font_hifi_ui_24.c $(APP)/theme_kits.c $(APP)/theme_validate.c $(APP)/theme_store.c $(APP)/artcache.c $(APP)/colorpick.c $(APP)/albumwall.c $(APP)/debug_ui.c $(APP)/modes.c $(APP)/ma.c $(APP)/roulette.c $(APP)/roulette_spin.c $(APP)/roulette_backend.c $(APP)/azjump.c $(APP)/npshade.c $(APP)/sendspin.c $(APP)/sendspin_crypto.c $(APP)/sendspin_flac.c $(APP)/font_airplay_glyph.c $(APP)/wifi.c $(APP)/bt.c $(APP)/weather.c $(APP)/lyrics.c $(APP)/netart.c $(APP)/toast.c $(APP)/lastfm.c $(APP)/lastfm_ui.c $(APP)/splash.c $(APP)/md5.c $(APP)/scanner.c $(APP)/system.c $(APP)/ota.c $(APP)/fwcaps.c $(APP)/eqrate.c $(APP)/command_spawn.c $(APP)/ui_instance.c $(APP)/font_icons_28.c $(APP)/font_icons_20.c $(APP)/font_weather16.c $(APP)/font_weather20.c $(APP)/font_intl_14.c $(APP)/font_intl_16.c $(APP)/font_intl_18.c $(APP)/font_intl_20.c $(APP)/font_thai_14.c $(APP)/font_thai_16.c $(APP)/font_thai_18.c $(APP)/font_thai_20.c $(APP)/font_viet_14.c $(APP)/font_viet_16.c $(APP)/font_viet_18.c $(APP)/font_viet_20.c $(APP)/font_kr_16.c $(APP)/font_mono_14.c $(APP)/font_mono_16.c $(APP)/font_mono_18.c $(APP)/font_mono_20.c $(APP)/font_mono_24.c $(APP)/font_mono_bold_12.c $(APP)/font_dot_18.c $(APP)/font_dot_28.c $(APP)/font_stone_clk_64.c $(APP)/font_stone_ui_12.c $(APP)/font_stone_ui_14.c $(APP)/font_stone_ui_16.c $(APP)/font_stone_ui_18.c $(APP)/font_stone_ui_20.c $(APP)/font_stone_ui_24.c $(APP)/font_splash_light_26.c $(APP)/font_splash_bold_26.c $(APP)/font_splash_disco_72.c $(APP)/orbit.c $(APP)/tagfix.c $(APP)/vlist.c $(APP)/fileops.c $(APP)/usage.c $(APP)/battcycle.c $(APP)/queue.c $(APP)/braun.c $(APP)/braun_home.c $(APP)/braun_saver.c $(APP)/disco_saver.c $(APP)/disco.c $(APP)/onboarding.c $(APP)/disco_home.c $(APP)/font_inter_medium_12.c $(APP)/font_inter_medium_14.c $(APP)/font_inter_medium_16.c $(APP)/font_inter_bold_16.c $(APP)/font_inter_bold_18.c $(APP)/font_inter_bold_22.c $(APP)/font_inter_bold_44.c $(APP)/font_inter_bold_44_colon.c $(APP)/font_inter_medium_20.c $(APP)/songmenu.c $(APP)/curvelist.c $(APP)/imm_record.c $(APP)/artdec_inproc.c $(APP)/font_theme_20.c $(APP)/font_theme_24.c $(APP)/npfont.c $(APP)/font_squash_inter_28.c $(APP)/font_squash_inter_32.c $(APP)/font_squash_inter_36.c $(APP)/font_np_inter_30.c $(APP)/font_np_inter_22.c $(APP)/font_np_nunito_30.c $(APP)/font_np_nunito_22.c
+ APP_SRCS += $(APP)/runner.c
++APP_SRCS += $(APP)/ma_browser.c $(APP)/ma_browser_api.c $(APP)/ma_download.c $(APP)/ma_keys.c
+ APP_SRCS += $(APP)/discshelf/ui.c $(APP)/discshelf/landing.c $(APP)/discshelf/style.c $(APP)/discshelf/setup.c $(APP)/discshelf/lifecycle.c $(APP)/discshelf/engine.c $(APP)/discshelf/net.c $(APP)/discshelf/json.c $(APP)/discshelf/connection.c $(APP)/discshelf/smb.c $(APP)/discshelf/smb_publish.c
+ # Monocypher (BSD-2-Clause / CC0, vendor/monocypher/README.md): X25519, ChaCha20-Poly1305 and SHA-512 for MA Sendspin
+ APP_SRCS += $(APP)/vendor/monocypher/monocypher.c $(APP)/vendor/monocypher/monocypher-ed25519.c
+diff --git a/ui/apps.c b/ui/apps.c
+index 17b8f9e..150b76b 100644
+--- a/ui/apps.c
++++ b/ui/apps.c
+@@ -61,6 +61,7 @@ static void scan_apps(void){
+     }
+     {app_t*a=&g_apps[g_napps++];md5_hex("cat-dash",8,a->id);snprintf(a->name,sizeof a->name,"Cat Dash");snprintf(a->exec,sizeof a->exec,"%s",APP_BUILTIN_RUNNER);}   /* built-in game */
+     {app_t*a=&g_apps[g_napps++];md5_hex("disc-shelf",10,a->id);snprintf(a->name,sizeof a->name,"Disc Shelf");snprintf(a->exec,sizeof a->exec,"%s",APP_BUILTIN_SHELF);}
++    {app_t*a=&g_apps[g_napps++];md5_hex("music-assistant",15,a->id);strcpy(a->name,"Music Assistant");strcpy(a->exec,APP_BUILTIN_MA_BROWSER);}
+     DIR *d = opendir(APPS_DIR);
+     if(!d) return;
+     struct dirent *de;
+diff --git a/ui/appshelf.c b/ui/appshelf.c
+index 861ef66..135e983 100644
+--- a/ui/appshelf.c
++++ b/ui/appshelf.c
+@@ -216,6 +216,7 @@ static void open_cb(lv_event_t *e){
+     if(i < 0 || i >= g_nall) return;
+     const shelf_app_t *a = &g_all[i];
+     if(!strcmp(a->exec, APP_BUILTIN_SHELF)){discshelf_landing();return;}
++    if(!strcmp(a->exec, APP_BUILTIN_MA_BROWSER)){ma_browser_open();return;}
+     if(!strcmp(a->exec, APP_BUILTIN_SPHERE)){ sphere_ui_landing(); return; }   /* Static guard; initialize SongSphere only after Open. */
+     if(!strcmp(a->exec, APP_BUILTIN_ROULETTE)){ screen_show(SCR_ROULETTE); return; }   /* its own vinyl landing page */
+     applanding_icon(a->icon);
+diff --git a/ui/disco.c b/ui/disco.c
+index 0f1ddc3..b4a4639 100644
+--- a/ui/disco.c
++++ b/ui/disco.c
+@@ -547,6 +547,7 @@ static void go_section(int idx, int dir){
+         const menu_app_t *app=menu_apps_get(g_menu[idx]-NSEC);
+         if(!app){ ui_toast("That app is not installed"); return; }
+         if(!strcmp(app->exec,APP_BUILTIN_SHELF)){discshelf_landing();onboarding_discovered(HINT_NAV);return;}
++        if(!strcmp(app->exec,APP_BUILTIN_MA_BROWSER)){ma_browser_open();onboarding_discovered(HINT_NAV);return;}
+         applanding_icon(app->icon);
+         applanding_show(app->name, app->tagline, app->about, app->button, app->exec);
+         if(screen_current()==SCR_APPLAND)onboarding_discovered(HINT_NAV);
+diff --git a/ui/discshelf/lifecycle.c b/ui/discshelf/lifecycle.c
+index 0aa9187..d604a78 100644
+--- a/ui/discshelf/lifecycle.c
++++ b/ui/discshelf/lifecycle.c
+@@ -24,17 +24,19 @@ static void *run(void *unused){
+     atomic_store_explicit(&finished,1,memory_order_release);
+     return NULL;
+ }
+-int ds_backend_start(const char *conf){
++static int backend_start(const char *conf,int local_only){
+     if(ds_context || !conf || strlen(conf)>=sizeof config_path)return 0;
+     ds_context=calloc(1,sizeof *ds_context);if(!ds_context)return 0;
+     if(pthread_mutex_init(&ds_shared.mu,NULL)){free(ds_context);ds_context=NULL;return 0;}
+     if(pthread_cond_init(&ds_shared.wake,NULL)){pthread_mutex_destroy(&ds_shared.mu);free(ds_context);ds_context=NULL;return 0;}
+-    strcpy(config_path,conf);atomic_store(&ds_stopping,0);atomic_store(&ds_abort_job,0);atomic_store(&finished,0);ds_shared.busy=1;
++    ds_shared.local_only=local_only;strcpy(config_path,conf);atomic_store(&ds_stopping,0);atomic_store(&ds_abort_job,0);atomic_store(&finished,0);ds_shared.busy=1;
+     pthread_attr_t a;pthread_attr_init(&a);int ok=pthread_attr_setstacksize(&a,256*1024)==0;
+     if(ok)ok=pthread_attr_setdetachstate(&a,PTHREAD_CREATE_DETACHED)==0;
+     pthread_t t;if(ok)ok=pthread_create(&t,&a,run,NULL)==0;pthread_attr_destroy(&a);
+     if(!ok){atomic_store(&finished,1);ds_backend_collect();return 0;}return 1;
+ }
++int ds_backend_start(const char *conf){ return backend_start(conf,0); }
++int ds_backend_start_local(const char *conf){ return backend_start(conf,1); }
+ void ds_backend_stop(void){if(!ds_context)return;atomic_store(&ds_stopping,1);atomic_store(&ds_abort_job,1);shelf_wake();}
+ int ds_backend_active(void){return ds_context && !atomic_load_explicit(&finished,memory_order_acquire);}
+ int ds_backend_collect(void){
+diff --git a/ui/discshelf/shelf.h b/ui/discshelf/shelf.h
+index 55e1895..6621415 100644
+--- a/ui/discshelf/shelf.h
++++ b/ui/discshelf/shelf.h
+@@ -3,6 +3,7 @@
+ #include <pthread.h>
+ #include <stdatomic.h>
+ #include <stdint.h>
++#include <stdio.h>
+ #define PAGE 32
+ #define PICKS 256
+ #define STR 512
+@@ -28,10 +29,14 @@ typedef struct {
+   char message[256];
+   item_t picks[PICKS];
+   int npicks, replace;
++  char sync_folder[1024];
++  FILE *sync_files, *sync_cover;
++  char sync_playlist[160], imported_dir[1024];
++  int files_saved, files_kept, files_total, files_done, artwork_saved, artwork_copying, files_removed;
+   int64_t byte_done, byte_total;
+   unsigned transfer_serial; /* Distinguishes consecutive files of equal size. */
+   request_t req;
+-  int command;
++  int command, local_only;
+ } shared_t;
+ extern shared_t *ds_context;
+ #define ds_shared (*ds_context)
+@@ -54,6 +59,7 @@ int ds_storage_headroom(uint64_t extra);
+ int shelf_sd_ready(void);
+ 
+ int ds_backend_start(const char *conf);
++int ds_backend_start_local(const char *conf);
+ void ds_backend_stop(void);
+ int ds_backend_collect(void);
+ int ds_backend_active(void);
+diff --git a/ui/discshelf/smb.c b/ui/discshelf/smb.c
+index 0ab6c21..64bf35c 100644
+--- a/ui/discshelf/smb.c
++++ b/ui/discshelf/smb.c
+@@ -1,10 +1,12 @@
+ /* SPDX-License-Identifier: GPL-3.0-or-later */
+ #include "shelf.h"
+ #include "smb_publish.h"
++#include "ma_download.h"
+ #include <time.h>
+ #include <stddef.h>
+ #include "sqlite3.h"
+ #include "md5.h"
++#include "sendspin_crypto.h"
+ #include "vendor/libsmb2/include/smb2/smb2.h"
+ #include "vendor/libsmb2/include/smb2/libsmb2.h"
+ #include "vendor/libsmb2/include/smb2/libsmb2-raw.h"
+@@ -100,10 +102,10 @@ static int save_entry(smb_state_t*s,const char*name,const struct smb2_fileidfull
+  if(ok){sqlite3_bind_text(q,1,s->listing,-1,SQLITE_TRANSIENT);sqlite3_bind_text(q,2,path,-1,SQLITE_TRANSIENT);sqlite3_bind_text(q,3,name,-1,SQLITE_TRANSIENT);sqlite3_bind_int(q,4,dir);sqlite3_bind_int64(q,5,f->end_of_file);sqlite3_bind_int64(q,6,f->last_write_time.tv_sec);sqlite3_bind_int(q,7,f->last_write_time.tv_usec*1000);sqlite3_bind_int(q,8,s->epoch);ok=sqlite3_step(q)==SQLITE_DONE;}
+  sqlite3_finalize(q);if(ok&&s->queue_children)ok=job_add(s,path,dir);return ok;
+ }
+-static void dir_open_cb(struct smb2_context*c,int status,void*data,void*arg){smb_state_t*s=arg;if(!status)memcpy(s->dir_id,((struct smb2_create_reply*)data)->file_id,SMB2_FD_SIZE);rpc_cb(c,status? -EIO:0,NULL,arg);}
++static void dir_open_cb(struct smb2_context*c,int status,void*data,void*arg){smb_state_t*s=arg;if(!status)memcpy(s->dir_id,((struct smb2_create_reply*)data)->file_id,SMB2_FD_SIZE);rpc_cb(c,status ? -nterror_to_errno((uint32_t)status) : 0,NULL,arg);}
+ static void query_cb(struct smb2_context*c,int status,void*data,void*arg){
+  smb_state_t*s=arg;if((uint32_t)status==SMB2_STATUS_NO_MORE_FILES){s->query_end=1;rpc_cb(c,0,NULL,arg);return;}
+- if(status){rpc_cb(c,-EIO,NULL,arg);return;}
++ if(status){rpc_cb(c,-nterror_to_errno((uint32_t)status),NULL,arg);return;}
+  struct smb2_query_directory_reply*r=data;size_t off=0;int ok=r&&r->output_buffer_length>0;
+  while(ok&&off<r->output_buffer_length){
+   struct smb2_iovec v={.buf=r->output_buffer+off,.len=r->output_buffer_length-off};struct smb2_fileidfulldirectoryinformation f={0};
+@@ -173,6 +175,8 @@ static int download_file(smb_state_t*s,const char*path,int replace,int*saved,int
+  s->operation="Read SMB file information";
+  int ok=fh&&stat_remote(s,fh,&before);
+  if(ok&&(before.smb2_type!=SMB2_TYPE_FILE||before.smb2_size>INT64_MAX))ok=fail_text(s,"SMB file type or size is unsupported.");
++ ssc_sha256_ctx digest;
++ ssc_sha256_init(&digest);
+  char name[STR],tmp[80]={0};int dir=-1,fd=-1,temp_owned=0;struct stat old={0};int exists=0,skip=0,was_owned=0;
+  if(ok){s->operation="Open SD folder";dir=parent_fd(path,1,name);if(dir<0)ok=fail_errno(s,errno);}
+  if(ok){
+@@ -214,6 +218,7 @@ static int download_file(smb_state_t*s,const char*path,int replace,int*saved,int
+     if(n<0&&errno==EINTR)continue;
+     if(n<=0){ok=fail_errno(s,n<0?errno:EIO);break;}at+=n;
+    }
++   ssc_sha256_update(&digest,s->buffer,at);
+    pos+=at;
+    pthread_mutex_lock(&ds_shared.mu);ds_shared.byte_done=pos;pthread_mutex_unlock(&ds_shared.mu);
+   }
+@@ -235,19 +240,248 @@ static int download_file(smb_state_t*s,const char*path,int replace,int*saved,int
+     ok=fail_text(s,"Destination changed during download. Kept existing file.");
+    else if(renameat(dir,tmp,dir,name))ok=fail_errno(s,errno);
+   }else if(!ds_smb_publish_new(dir,tmp,name,s->buffer,CHUNK,cancelled,ds_storage_headroom))ok=fail_errno(s,errno);
++  if(ok)(*saved)++;
+   if(ok){s->operation="Flush SD folder";if(fsync(dir))ok=fail_errno(s,errno);}
+   if(ok){
+    sqlite3_stmt*q=NULL;ok=sqlite3_prepare_v2(s->db,"INSERT OR REPLACE INTO downloads VALUES(?,?,?,?,?)",-1,&q,NULL)==SQLITE_OK;
+    if(ok){sqlite3_bind_text(q,1,s->source,-1,SQLITE_STATIC);sqlite3_bind_text(q,2,path,-1,SQLITE_STATIC);sqlite3_bind_int64(q,3,before.smb2_size);sqlite3_bind_int64(q,4,before.smb2_mtime);sqlite3_bind_int64(q,5,before.smb2_mtime_nsec);ok=sqlite3_step(q)==SQLITE_DONE;}
+-   sqlite3_finalize(q);if(ok)(*saved)++;else fail_text(s,"File saved, but download history could not be updated on SD.");
++   sqlite3_finalize(q);if(!ok)fail_text(s,"File saved, but download history could not be updated on SD.");
++   if(ok){
++    uint8_t hash[32];
++    ssc_sha256_final(&digest,hash);
++    q=NULL;
++    if(sqlite3_prepare_v2(s->db,"INSERT OR REPLACE INTO local_copy VALUES(?,?,?)",-1,&q,NULL)==SQLITE_OK){
++     sqlite3_bind_text(q,1,s->source,-1,SQLITE_STATIC);sqlite3_bind_text(q,2,path,-1,SQLITE_STATIC);
++     sqlite3_bind_blob(q,3,hash,sizeof hash,SQLITE_TRANSIENT);
++     sqlite3_step(q);
++    }
++    sqlite3_finalize(q);
++   }
+   }
+  }
+  if(dir>=0){if(temp_owned)unlinkat(dir,tmp,0);close(dir);}if(skip)(*kept)++;if(!ok)drop(s);return ok;
+ }
++/* Sync jobs are local-library originals. The UI retains the spool until the job is collected. */
++static int add_download_paths(smb_state_t *s, FILE *paths){
++ char path[PATHCAP];
++ if(fseek(paths,0,SEEK_SET))return 0;
++ while(fgets(path,sizeof path,paths)){
++  if(cancelled())return 0;
++  size_t len=strlen(path);
++  if(!len || path[len-1]!='\n')return 0;
++  path[len-1]=0;
++  if(strncmp(path,MA_MUSIC_ROOT "/",sizeof MA_MUSIC_ROOT)||!safe_path(path)||!job_add(s,path,0))return 0;
++ }
++ return !ferror(paths);
++}
++static int save_download_playlist(smb_state_t *s, FILE *paths){
++ char name[192],tmp[72],line[PATHCAP];
++ size_t n=0;
++ for(const unsigned char *c=(const unsigned char*)ds_shared.sync_playlist;*c;c++){
++  if(n>=150)break;
++  name[n++]=(*c<32||*c==127||strchr("/\\:*?\"<>|",*c))?'_':(char)*c;
++ }
++ if(!n)return 0;
++ if(name[0]=='.')name[0]='_';
++ strcpy(name+n," [MA].m3u8");
++ int dir=open(ds_download_root,O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);
++ if(dir<0)return 0;
++ struct stat state;
++ if(fstatat(dir,name,&state,AT_SYMLINK_NOFOLLOW)==0){
++  close(dir);
++  return S_ISREG(state.st_mode);
++ }
++ snprintf(tmp,sizeof tmp,".ma-playlist-%ld.part",(long)getpid());
++ int fd=openat(dir,tmp,O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC|O_NOFOLLOW,0600);
++ if(fd<0){close(dir);return 0;}
++ FILE *out=fdopen(fd,"w");
++ int ok=out && !fseek(paths,0,SEEK_SET) && fputs("#EXTM3U\n",out)>=0;
++ while(ok&&fgets(line,sizeof line,paths))
++  ok=!cancelled() && fputs(line,out)>=0;
++ if(out){
++  ok=ok&&!ferror(paths)&&!fflush(out)&&!fsync(fd);
++  if(fclose(out))ok=0;
++ }else close(fd);
++ if(ok)ok=ds_smb_publish_new(dir,tmp,name,s->buffer,CHUNK,cancelled,ds_storage_headroom);
++ if(ok)ok=fsync(dir)==0;
++ unlinkat(dir,tmp,0);
++ close(dir);
++ return ok;
++}
++
++static int save_proxy_cover(smb_state_t *s,const char *folder,FILE *image)
++{
++ if(!image || fseek(image,0,SEEK_SET))return 0;
++ unsigned char head[8];
++ if(fread(head,1,sizeof head,image)!=sizeof head || fseek(image,0,SEEK_SET))return 0;
++ const char *name=NULL;
++ if(head[0]==0xff && head[1]==0xd8)name="cover.jpg";
++ else if(!memcmp(head,"\x89PNG\r\n\x1a\n",8))name="cover.png";
++ if(!name)return 0;
++ char path[PATHCAP],leaf[STR];
++ if(snprintf(path,sizeof path,"%s/%s",folder,name)>=(int)sizeof path)return 0;
++ int dir=parent_fd(path,0,leaf);
++ if(dir<0)return 0;
++ const char *temporary=".ma-cover.part";
++ int fd=openat(dir,temporary,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0600);
++ int ok=fd>=0;
++ FILE *out=ok?fdopen(fd,"wb"):NULL;
++ if(!out)ok=0;
++ size_t n;
++ while(ok && (n=fread(s->buffer,1,CHUNK,image))>0)
++  ok=!cancelled() && fwrite(s->buffer,1,n,out)==n;
++ if(out){
++  ok=ok&&!ferror(image)&&!fflush(out)&&!fsync(fd);
++  if(fclose(out))ok=0;
++ }else if(fd>=0)close(fd);
++ if(ok)ok=ds_smb_publish_new(dir,temporary,leaf,s->buffer,CHUNK,cancelled,ds_storage_headroom);
++ if(ok)ok=fsync(dir)==0;
++ if(fd>=0)unlinkat(dir,temporary,0);
++ close(dir);
++ return ok;
++}
++
++/* One cover per track directory. Original sidecars also work with the local
++ * player's existing album-art resolver and preserve the source image. */
++static void copy_sidecar(smb_state_t *s, const char *folder)
++{
++ const char *const names[]={"cover.jpg","folder.jpg","cover.jpeg","folder.jpeg","cover.png","folder.png","Cover.jpg","Folder.jpg","AlbumArt.jpg","albumart.jpg","cover.bmp","folder.bmp"};
++ char path[PATHCAP];
++ for(unsigned i=0;i<sizeof names/sizeof names[0] && !cancelled();i++){
++  int len=snprintf(path,sizeof path,"%s/%s",folder,names[i]);
++  if(len<=0 || len>=(int)sizeof path)break;
++  if(presence(s,path,0,-1,0,0))return;
++ }
++ for(unsigned i=0;i<sizeof names/sizeof names[0] && !cancelled();i++){
++  int len=snprintf(path,sizeof path,"%s/%s",folder,names[i]);
++  if(len<=0 || len>=(int)sizeof path)break;
++  int saved=0,kept=0;
++  s->failure[0]=0;
++  if(download_file(s,path,0,&saved,&kept)){
++   pthread_mutex_lock(&ds_shared.mu);
++   ds_shared.artwork_saved+=saved;
++   pthread_mutex_unlock(&ds_shared.mu);
++   return;
++  }
++  if(s->status!=-ENOENT && s->status!=-ENOTDIR)break;
++ }
++ if(!cancelled() && save_proxy_cover(s,folder,ds_shared.sync_cover)){
++  pthread_mutex_lock(&ds_shared.mu);ds_shared.artwork_saved++;pthread_mutex_unlock(&ds_shared.mu);
++ }
++ s->failure[0]=0;
++}
++
++static int local_copy_match(smb_state_t *s, const char *path, int file)
++{
++ sqlite3_stmt *q=NULL;
++ int match=-1;
++ if(sqlite3_prepare_v2(s->db,"SELECT hash FROM local_copy WHERE source=? AND path=?",-1,&q,NULL)==SQLITE_OK){
++  sqlite3_bind_text(q,1,s->source,-1,SQLITE_STATIC);sqlite3_bind_text(q,2,path,-1,SQLITE_STATIC);
++  int rc=sqlite3_step(q);
++  if(rc==SQLITE_DONE)match=0;
++  else if(rc==SQLITE_ROW && sqlite3_column_bytes(q,0)==32){
++   ssc_sha256_ctx digest;ssc_sha256_init(&digest);
++   ssize_t n=-1;
++   while(!cancelled() && (n=read(file,s->buffer,CHUNK))>0)ssc_sha256_update(&digest,s->buffer,n);
++   if(!cancelled() && n==0){
++    uint8_t hash[32];ssc_sha256_final(&digest,hash);
++    if(!memcmp(hash,sqlite3_column_blob(q,0),sizeof hash))match=1;
++   }
++  }
++ }
++ sqlite3_finalize(q);
++ return match;
++}
++
++/* Existing installations recorded remote size but no local identity. Compare
++ * those old copies byte-for-byte with the current original before removal. */
++static int same_as_source(smb_state_t *s, const char *path, int local, off_t size)
++{
++ if(!connect_share(s))return 0;
++ begin(s);
++ if(!queued(s,smb2_open_async(s->client,path,O_RDONLY,rpc_cb,s)))return 0;
++ struct smb2fh *fh=s->result;
++ struct smb2_stat_64 first={0},last={0};
++ int ok=fh && stat_remote(s,fh,&first) && first.smb2_size==(uint64_t)size;
++ unsigned char local_bytes[CHUNK];
++ uint64_t pos=0;
++ while(ok && pos<(uint64_t)size){
++  size_t left=(uint64_t)size-pos<sizeof local_bytes?(uint64_t)size-pos:sizeof local_bytes;
++  ssize_t n=pread(local,local_bytes,left,(off_t)pos);
++  if(n<=0){ok=0;break;}
++  begin(s);
++  ok=queued(s,smb2_pread_async(s->client,fh,s->buffer,n,pos,rpc_cb,s)) &&
++     s->status==n && !memcmp(local_bytes,s->buffer,n);
++  pos+=n;
++ }
++ if(ok)ok=stat_remote(s,fh,&last)&&stable(&first,&last);
++ if(fh && s->client){begin(s);if(!queued(s,smb2_close_async(s->client,fh,rpc_cb,s)))ok=0;}
++ return ok;
++}
++
++static int remove_local_copies(smb_state_t *s, FILE *paths)
++{
++ char path[PATHCAP];
++ int removed=0,kept=0,ok=paths && !fseek(paths,0,SEEK_SET);
++ while(ok && !cancelled() && fgets(path,sizeof path,paths)){
++  size_t n=strlen(path);
++  if(!n || path[n-1]!='\n'){ok=0;break;}
++  path[n-1]=0;
++  if(strncmp(path,MA_MUSIC_ROOT "/",sizeof MA_MUSIC_ROOT) || !safe_path(path)){ok=0;break;}
++  char leaf[STR];
++  int dir=parent_fd(path,0,leaf);
++  if(dir<0)continue;
++  struct stat first,last;
++  int file=openat(dir,leaf,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
++  if(file>=0 && !fstat(file,&first) && S_ISREG(first.st_mode)){
++   int match=owned(s,path,&first,-1,0,0)?local_copy_match(s,path,file):-1;
++   int verified=match==1 || (match==0 && same_as_source(s,path,file,first.st_size));
++   if(verified && !cancelled() && !fstatat(dir,leaf,&last,AT_SYMLINK_NOFOLLOW) &&
++      last.st_dev==first.st_dev && last.st_ino==first.st_ino && last.st_size==first.st_size &&
++      last.st_mtim.tv_sec==first.st_mtim.tv_sec && last.st_mtim.tv_nsec==first.st_mtim.tv_nsec &&
++      last.st_ctim.tv_sec==first.st_ctim.tv_sec && last.st_ctim.tv_nsec==first.st_ctim.tv_nsec &&
++      !unlinkat(dir,leaf,0)){
++    removed++;
++    fsync(dir);
++    const char *const queries[]={"DELETE FROM downloads WHERE source=? AND path=?","DELETE FROM local_copy WHERE source=? AND path=?"};
++    for(unsigned i=0;i<sizeof queries/sizeof queries[0];i++){
++     sqlite3_stmt *q=NULL;
++     if(sqlite3_prepare_v2(s->db,queries[i],-1,&q,NULL)==SQLITE_OK){
++      sqlite3_bind_text(q,1,s->source,-1,SQLITE_STATIC);sqlite3_bind_text(q,2,path,-1,SQLITE_STATIC);
++      sqlite3_step(q);
++     }
++     sqlite3_finalize(q);
++    }
++   }else kept++;
++  }
++  if(file>=0)close(file);
++  close(dir);
++ }
++ ds_shared.files_removed=removed;
++ ds_shared.files_kept=kept;
++ return ok && !ferror(paths) && !cancelled();
++}
++
+ static int download_selected(smb_state_t*s,int n,int replace){
++ ds_shared.files_saved=ds_shared.files_kept=0;
+  if(!sql(s,"DELETE FROM jobs"))return 0;
++ if(ds_shared.sync_folder[0]){
++  const char *folder=ds_shared.sync_folder;
++  if(!safe_path(folder)||(strcmp(folder,MA_MUSIC_ROOT)&&strncmp(folder,MA_MUSIC_ROOT "/",sizeof MA_MUSIC_ROOT))||
++     !job_add(s,folder,1))return fail_text(s,"Album folder is outside the music share.");
++ }
++ if(ds_shared.sync_files && !add_download_paths(s,ds_shared.sync_files))
++  return fail_text(s,"No valid local file path for this download.");
+  for(int i=0;i<n;i++){char path[PATHCAP];if(!resolve(s,ds_shared.picks[i].id,path)||!job_add(s,path,ds_shared.picks[i].kind==SMB_DIR))return 0;}
+  int ok=1,saved=0,kept=0,count=0;
++ char art_folder[PATHCAP]="";
++ if(ds_shared.sync_files){
++  sqlite3_stmt *q=NULL;
++  if(sqlite3_prepare_v2(s->db,"SELECT count(*) FROM jobs",-1,&q,NULL)==SQLITE_OK && sqlite3_step(q)==SQLITE_ROW){
++   pthread_mutex_lock(&ds_shared.mu);ds_shared.files_total=sqlite3_column_int(q,0);pthread_mutex_unlock(&ds_shared.mu);
++  }
++  sqlite3_finalize(q);
++ }
+  while(ok&&!cancelled()){
+   sqlite3_stmt*q=NULL;if(sqlite3_prepare_v2(s->db,"SELECT path,dir FROM jobs WHERE done=0 ORDER BY path LIMIT 1",-1,&q,NULL)!=SQLITE_OK)return 0;int rc=sqlite3_step(q);if(rc==SQLITE_DONE){sqlite3_finalize(q);break;}if(rc!=SQLITE_ROW){sqlite3_finalize(q);return 0;}
+   char path[PATHCAP];snprintf(path,sizeof path,"%s",sqlite3_column_text(q,0));int dir=sqlite3_column_int(q,1);sqlite3_finalize(q);
+@@ -256,27 +490,56 @@ static int download_selected(smb_state_t*s,int n,int replace){
+    if(ok){ok=mkdirat(parent,leaf,0755)==0||errno==EEXIST;if(ok){int child=openat(parent,leaf,O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);ok=child>=0;if(child>=0)close(child);}close(parent);}
+    if(ok)ok=list_directory(s,path,1);
+   }else ok=download_file(s,path,replace,&saved,&kept);
++  pthread_mutex_lock(&ds_shared.mu);
++  ds_shared.files_saved=saved;
++  ds_shared.files_kept=kept;
++  ds_shared.files_done=saved+kept;
++  pthread_mutex_unlock(&ds_shared.mu);
++  if(ok && !dir && ds_shared.sync_files){
++   char folder[PATHCAP];strcpy(folder,path);
++   char *slash=strrchr(folder,'/');
++   if(slash){
++    *slash=0;
++    if(strcmp(folder,art_folder)){
++     strcpy(art_folder,folder);
++     pthread_mutex_lock(&ds_shared.mu);ds_shared.artwork_copying=1;pthread_mutex_unlock(&ds_shared.mu);
++     copy_sidecar(s,folder);
++     pthread_mutex_lock(&ds_shared.mu);ds_shared.artwork_copying=0;ds_shared.byte_done=ds_shared.byte_total=0;pthread_mutex_unlock(&ds_shared.mu);
++    }
++   }
++  }
++  if(!ok && s->failure[0] && !cancelled()){
++   char detail[sizeof s->failure];
++   strcpy(detail,s->failure);
++   const char *leaf=strrchr(path,'/');
++   snprintf(s->failure,sizeof s->failure,"%.150s (%s: %.70s)",detail,dir?"folder":"file",leaf?leaf+1:path);
++  }
+   if(ok){if(sqlite3_prepare_v2(s->db,"UPDATE jobs SET done=1 WHERE path=?",-1,&q,NULL)!=SQLITE_OK)return 0;sqlite3_bind_text(q,1,path,-1,SQLITE_STATIC);ok=sqlite3_step(q)==SQLITE_DONE;sqlite3_finalize(q);}
+  }
+- if(cancelled())ok=0;if(ok)ds_status_text("Done: %d downloaded, %d kept.\nUse Disco indexing for new music.",saved,kept);return ok;
++ if(ok&&ds_shared.sync_files&&ds_shared.sync_playlist[0]){
++  ok=save_download_playlist(s,ds_shared.sync_files);
++  if(ok)snprintf(ds_shared.imported_dir,sizeof ds_shared.imported_dir,"%s",ds_download_root);
++  else fail_text(s,"Tracks copied. Could not save the offline playlist.");
++ }
++ if(cancelled())ok=0;if(ok)ds_status_text("Done: %d downloaded, %d kept.\nNew music goes into Library.",saved,kept);return ok;
+ }
+ void *ds_smb_worker(void*unused){
+  (void)unused;smb_state_t*s=calloc(1,sizeof *s);if(!s)goto fail_no_state;s->buffer=malloc(CHUNK);if(!s->buffer)goto fail;
+  char name[1200],identity[2800];snprintf(identity,sizeof identity,"%s\n%s\n%s\n%s\n%s",ds_server,ds_smb_share,ds_username,ds_smb_domain,ds_download_root);md5_hex(identity,strlen(identity),s->source);snprintf(name,sizeof name,"%s/smb-catalog.sqlite",ds_state_dir);
+  if(sqlite3_open(name,&s->db)!=SQLITE_OK)goto fail;sqlite3_busy_timeout(s->db,1000);sqlite3_progress_handler(s->db,1000,sql_stop,NULL);
+- if(!sql(s,"PRAGMA cache_size=-128;PRAGMA mmap_size=0;PRAGMA temp_store=FILE;PRAGMA journal_mode=DELETE;PRAGMA max_page_count=32768;CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY AUTOINCREMENT,parent TEXT,path TEXT UNIQUE,name TEXT,dir INTEGER,size INTEGER,mtime INTEGER,nsec INTEGER,seen INTEGER);CREATE INDEX IF NOT EXISTS by_parent ON entries(parent,dir DESC,name COLLATE NOCASE,path);CREATE TABLE IF NOT EXISTS downloads(source TEXT,path TEXT,size INTEGER,mtime INTEGER,nsec INTEGER,PRIMARY KEY(source,path));DROP TABLE IF EXISTS jobs;CREATE TABLE jobs(path TEXT PRIMARY KEY,dir INTEGER,done INTEGER);DELETE FROM entries;"))goto fail;
+- ds_status_text("Connecting to SMB3 share...");int connected=connect_share(s);
++ if(!sql(s,"PRAGMA cache_size=-128;PRAGMA mmap_size=0;PRAGMA temp_store=FILE;PRAGMA journal_mode=DELETE;PRAGMA max_page_count=32768;CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY AUTOINCREMENT,parent TEXT,path TEXT UNIQUE,name TEXT,dir INTEGER,size INTEGER,mtime INTEGER,nsec INTEGER,seen INTEGER);CREATE INDEX IF NOT EXISTS by_parent ON entries(parent,dir DESC,name COLLATE NOCASE,path);CREATE TABLE IF NOT EXISTS downloads(source TEXT,path TEXT,size INTEGER,mtime INTEGER,nsec INTEGER,PRIMARY KEY(source,path));CREATE TABLE IF NOT EXISTS local_copy(source TEXT,path TEXT,hash BLOB,PRIMARY KEY(source,path));DROP TABLE IF EXISTS jobs;CREATE TABLE jobs(path TEXT PRIMARY KEY,dir INTEGER,done INTEGER);DELETE FROM entries;"))goto fail;
++ ds_status_text("Connecting to SMB3 share...");int connected=ds_shared.local_only || connect_share(s);
+  pthread_mutex_lock(&ds_shared.mu);ds_shared.busy=0;ds_shared.revision++;pthread_mutex_unlock(&ds_shared.mu);
+  if(connected)ds_status_text("Ready to browse folders");
+  while(!atomic_load(&ds_stopping)){
+   request_t req;int command,n,replace;pthread_mutex_lock(&ds_shared.mu);while(!ds_shared.command&&!atomic_load(&ds_stopping))pthread_cond_wait(&ds_shared.wake,&ds_shared.mu);if(atomic_load(&ds_stopping)){pthread_mutex_unlock(&ds_shared.mu);break;}command=ds_shared.command;ds_shared.command=0;req=ds_shared.req;n=ds_shared.npicks;replace=ds_shared.replace;pthread_mutex_unlock(&ds_shared.mu);
+   int ok;s->failure[0]=0;s->operation=command==2?"Download selection":"Load SMB folder";
+-  if(command==2){int previous_pm=ds_wifi_copy_begin();ok=download_selected(s,n,replace);ds_wifi_copy_end(previous_pm);}else{char path[PATHCAP];ok=resolve(s,req.id,path);if(ok&&command!=3)ok=list_directory(s,path,0);if(ok)ok=publish(s,req);}
++  if(command==4){ok=remove_local_copies(s,ds_shared.sync_files);}else if(command==2){int previous_pm=ds_wifi_copy_begin();ok=download_selected(s,n,replace);ds_wifi_copy_end(previous_pm);}else{char path[PATHCAP];ok=resolve(s,req.id,path);if(ok&&command!=3)ok=list_directory(s,path,0);if(ok)ok=publish(s,req);}
+   if(!ok){
+    if(cancelled())ds_status_text("Cancelled. Completed files kept.");
+    else{if(!s->failure[0])snprintf(s->failure,sizeof s->failure,"%s failed. Check connection or SD card, then retry.",s->operation);ds_status_text("%s",s->failure);fprintf(stderr,"Disc Shelf: %s\n",s->failure);}
+   }
+-  pthread_mutex_lock(&ds_shared.mu);if(!ok&&command!=2){ds_shared.count=ds_shared.total_count=0;ds_shared.view=req.view;}ds_shared.busy=0;ds_shared.result_generation=req.generation;ds_shared.done=command==2?(ok?1:2):0;ds_shared.revision++;pthread_mutex_unlock(&ds_shared.mu);
++  pthread_mutex_lock(&ds_shared.mu);if(!ok&&command!=2){ds_shared.count=ds_shared.total_count=0;ds_shared.view=req.view;}ds_shared.busy=0;ds_shared.result_generation=req.generation;ds_shared.done=(command==2||command==4)?(ok?1:2):0;ds_shared.revision++;pthread_mutex_unlock(&ds_shared.mu);
+  }
+  goto cleanup;
+ fail:ds_status_text("Cannot open SMB catalogue. Check memory and SD card.");
+diff --git a/ui/discshelf/ui.c b/ui/discshelf/ui.c
+index 0dcc8ad..095afc8 100644
+--- a/ui/discshelf/ui.c
++++ b/ui/discshelf/ui.c
+@@ -623,7 +623,7 @@ static void tick(lv_timer_t *timer){
+    if(current.jump){current.scroll_y=offset*ROW_STEP;current.jump=0;}
+    if(view!=HOME)current.letter=ds_shared.letter;
+    if(fatal)snprintf(report_message,sizeof report_message,"%s",text);
+-   if(ds_shared.done){reporting=1;snprintf(report_message,sizeof report_message,"%s",text);if(ds_shared.done==1){nselected=0;selecting=0;}}
++   if(ds_shared.done){reporting=1;snprintf(report_message,sizeof report_message,"%s",text);if(ds_shared.done==1){nselected=0;selecting=0;ui_index_downloads();}}
+    busy=b;redraw=1;
+   }
+  }
+@@ -731,12 +731,12 @@ int discshelf_back_consumed(void){
+ int discshelf_navigation_locked(void){
+  return rows && copying && !closing && (busy || discshelf_busy());
+ }
+-void discshelf_stop(void){if(!ds_context)return;closing=1;ds_backend_stop();}
++void discshelf_stop(void){if(!ds_context)return;if(rows)closing=1;ds_backend_stop();}
+ int discshelf_busy(void){
+  if(!ds_context||closing)return 0;pthread_mutex_lock(&ds_shared.mu);int b=ds_shared.busy;pthread_mutex_unlock(&ds_shared.mu);return b;
+ }
+ void discshelf_tick(void){
+- if(!ds_context)return;
++ if(!rows||!ds_context)return;
+  if(!preview_mode && (!sd_io_allowed() || (screen_current()!=SCR_SHELF && screen_current()!=SCR_SAVER && screen_current()!=SCR_QUICK)))discshelf_stop();
+  if(closing){
+   if(!ds_backend_collect())return;
+diff --git a/ui/ipc.c b/ui/ipc.c
+index 330ee62..b61f6f0 100644
+--- a/ui/ipc.c
++++ b/ui/ipc.c
+@@ -485,36 +485,63 @@ unsigned ipc_generation(void){
+ }
+ /* MA Sendspin: while Music Assistant plays through the Disc, its track replaces the player's (which only sees an
+  * anonymous AirPlay stream). Position runs on from the last report at the reported speed. */
+-static struct { int on; char title[160], artist[160], album[160], path[256]; long dur, pos; long long at_ms; int speed; unsigned bump, path_seq; } g_ext;
++typedef struct { int on; char title[160], artist[160], album[160], path[256]; long dur, pos; long long at_ms; int speed, volume; unsigned path_seq; } external_track_t;
++static external_track_t g_ext, g_remote;
++static unsigned g_external_seq;
+ static long long mono_ms(void){ struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000LL + t.tv_nsec / 1000000; }
++static void set_external(external_track_t *track, const char *title, const char *artist,
++                         const char *album, const char *path, long dur, long pos,
++                         long long at, int speed, int volume){
++    pthread_mutex_lock(&g_mu);
++    int newpath = !track->on || strcmp(track->path, path) || strcmp(track->title, title);
++    int changed = newpath || strcmp(track->artist, artist) || strcmp(track->album, album)
++                  || track->dur != dur || track->speed != speed;
++    snprintf(track->title, sizeof track->title, "%s", title);
++    snprintf(track->artist, sizeof track->artist, "%s", artist);
++    snprintf(track->album, sizeof track->album, "%s", album);
++    snprintf(track->path, sizeof track->path, "%s", path);
++    track->dur = dur; track->pos = pos; track->at_ms = at; track->speed = speed; track->volume = volume; track->on = 1;
++    if(changed) g_external_seq++;
++    if(newpath) track->path_seq = g_state.seq + g_external_seq;
++    pthread_mutex_unlock(&g_mu);
++}
+ void ipc_set_external(const char *title, const char *artist, const char *album, const char *path,
+                       long dur_ms, long pos_ms, long long pos_at_ms, int speed){
++    set_external(&g_ext, title, artist, album, path, dur_ms, pos_ms, pos_at_ms, speed, -1);
++}
++void ipc_set_remote(const char *title, const char *artist, const char *album, const char *path,
++                    long dur_ms, long pos_ms, int playing, int volume){
++    set_external(&g_remote, title, artist, album, path, dur_ms, pos_ms, mono_ms(), playing ? 1000 : 0, volume);
++}
++static void clear_external(external_track_t *track){
+     pthread_mutex_lock(&g_mu);
+-    int changed = !g_ext.on || strcmp(g_ext.title, title) || strcmp(g_ext.artist, artist) || strcmp(g_ext.album, album)
+-                  || strcmp(g_ext.path, path) || g_ext.dur != dur_ms || g_ext.speed != speed;
+-    int newpath = !g_ext.on || strcmp(g_ext.path, path) || strcmp(g_ext.title, title);
+-    snprintf(g_ext.title, sizeof g_ext.title, "%s", title); snprintf(g_ext.artist, sizeof g_ext.artist, "%s", artist);
+-    snprintf(g_ext.album, sizeof g_ext.album, "%s", album); snprintf(g_ext.path, sizeof g_ext.path, "%s", path);
+-    g_ext.dur = dur_ms; g_ext.pos = pos_ms; g_ext.at_ms = pos_at_ms; g_ext.speed = speed; g_ext.on = 1;
+-    if(changed) g_ext.bump++;
+-    if(newpath) g_ext.path_seq = g_state.seq + g_ext.bump;
++    if(track->on){ track->on = 0; g_external_seq++; }
+     pthread_mutex_unlock(&g_mu);
+ }
+-void ipc_clear_external(void){
+-    pthread_mutex_lock(&g_mu); if(g_ext.on){ g_ext.on = 0; g_ext.bump++; } pthread_mutex_unlock(&g_mu);
++void ipc_clear_external(void){ clear_external(&g_ext); }
++void ipc_clear_remote(void){ clear_external(&g_remote); }
++int ipc_external_active(void){
++    pthread_mutex_lock(&g_mu);
++    int on = g_ext.on || g_remote.on;
++    pthread_mutex_unlock(&g_mu);
++    return on;
+ }
+-int ipc_external_active(void){ return g_ext.on; }
+ void ipc_get_state(track_state_t*out){
+     pthread_mutex_lock(&g_mu); *out=g_state;
+-    out->seq += g_ext.bump;
+-    if(g_ext.on){
+-        snprintf(out->title, sizeof out->title, "%s", g_ext.title); snprintf(out->artist, sizeof out->artist, "%s", g_ext.artist);
+-        snprintf(out->album, sizeof out->album, "%s", g_ext.album); snprintf(out->path, sizeof out->path, "%s", g_ext.path);
+-        long long p = g_ext.pos + (g_ext.speed > 0 ? (mono_ms() - g_ext.at_ms) * g_ext.speed / 1000 : 0);
++    const external_track_t *track = g_remote.on ? &g_remote : &g_ext;
++    out->seq += g_external_seq;
++    if(track->on){
++        snprintf(out->title, sizeof out->title, "%s", track->title);
++        snprintf(out->artist, sizeof out->artist, "%s", track->artist);
++        snprintf(out->album, sizeof out->album, "%s", track->album);
++        snprintf(out->path, sizeof out->path, "%s", track->path);
++        long long p = track->pos + (track->speed > 0 ? (mono_ms() - track->at_ms) * track->speed / 1000 : 0);
+         if(p < 0) p = 0;
+-        if(g_ext.dur > 0 && p > g_ext.dur) p = g_ext.dur;
+-        out->duration_ms = g_ext.dur; out->position_ms = (long)p; out->have_track = g_ext.title[0] != 0;
+-        out->path_seq = g_ext.path_seq; out->pos_seq = out->seq; out->pos_id = 0; out->is_favorite = 0; out->state = g_ext.speed > 0 ? 2 : 1;
++        if(track->dur > 0 && p > track->dur) p = track->dur;
++        out->duration_ms = track->dur; out->position_ms = (long)p; out->have_track = track->title[0] != 0;
++        out->path_seq = track->path_seq; out->pos_seq = out->seq; out->pos_id = 0; out->is_favorite = 0;
++        out->state = track->speed > 0 ? 2 : 1;
++        if(track->volume >= 0) out->volume = track->volume;
+     }
+     pthread_mutex_unlock(&g_mu);
+ }
+diff --git a/ui/ipc.h b/ui/ipc.h
+index 45fec9f..f181491 100644
+--- a/ui/ipc.h
++++ b/ui/ipc.h
+@@ -36,6 +36,9 @@ void ipc_seed_state(const track_state_t *s);  /* startup resume-state seed */
+ void ipc_set_external(const char *title, const char *artist, const char *album, const char *path,
+                       long dur_ms, long pos_ms, long long pos_at_ms, int speed);   /* MA Sendspin's track (pos at CLOCK_MONOTONIC ms) */
+ void ipc_clear_external(void);
++void ipc_set_remote(const char *title, const char *artist, const char *album, const char *path,
++                    long dur_ms, long pos_ms, int playing, int volume);
++void ipc_clear_remote(void);
+ int  ipc_external_active(void);
+ int  ipc_send_cmd(const char *frame);  /* e.g. "0201000C0000" play/pause; 0=queued, -1=failed */
+ int  ipc_send_probe(const char *frame);/* background send (state-sync/health): silent, no toast */
+diff --git a/ui/library.c b/ui/library.c
+index d4ae297..74a5559 100644
+--- a/ui/library.c
++++ b/ui/library.c
+@@ -32,6 +32,7 @@
+ 
+ enum { VIEW_MENU, VIEW_SONGS, VIEW_ALBUMS, VIEW_ARTISTS, VIEW_PLAYLISTS, VIEW_FAVS, VIEW_GENRES, VIEW_GROUP, VIEW_MOSTPLAYED, VIEW_RECENT, VIEW_HISTORY, VIEW_ARTIST_ALBUMS, VIEW_COUNT };
+ #define CAT_FOLDERS 1000   /* menu sentinel: opens the folder browser (a screen, not a library view) */
++#define CAT_MUSIC_ASSISTANT 1002
+ #define CAT_BOOKS   1001   /* menu sentinel: opens the Books (audiobook) screen */
+ 
+ static int lib_row_h(void);
+@@ -739,6 +740,7 @@ static void group_play_cb(lv_event_t *e){
+ static void menu_go(int v){
+     if(th_zune() && v==VIEW_HISTORY) v = VIEW_RECENT;    /* Zune (Figma 30): history is the recently played list itself */
+     if(v==CAT_FOLDERS){ folderbrowser_open(); return; }   /* opens a screen, not a library view */
++    if(v==CAT_MUSIC_ASSISTANT){ ma_browser_open(); return; }
+     if(v==CAT_BOOKS){ books_open(); return; }             /* audiobooks: a screen, not a library view */
+     if(v==VIEW_ALBUMS && simple_cfg_get_int("album_view", 0)==2){ screen_show(SCR_ALBUMWALL); return; }  /* cover flow */
+     g_view=v;
+@@ -2162,8 +2164,8 @@ static void library_reload_inner(void){
+     if(g_view==VIEW_MENU && th_zune()){ zmenu_build(); return; }
+     if(g_view==VIEW_MENU){
+         /* "Most Played" + "Recently Played" are play STATS, not catalog axes -> grouped under History */
+-        static const char *CATS[] = { "Songs","Albums","Artists","Genres","Playlists","Favourites","Folders","Books","History" };
+-        static const int   CATV[] = { VIEW_SONGS,VIEW_ALBUMS,VIEW_ARTISTS,VIEW_GENRES,VIEW_PLAYLISTS,VIEW_FAVS,CAT_FOLDERS,CAT_BOOKS,VIEW_HISTORY };
++        static const char *CATS[] = { "Songs","Albums","Artists","Genres","Playlists","Favourites","Folders","Books","History","Music Assistant" };
++        static const int   CATV[] = { VIEW_SONGS,VIEW_ALBUMS,VIEW_ARTISTS,VIEW_GENRES,VIEW_PLAYLISTS,VIEW_FAVS,CAT_FOLDERS,CAT_BOOKS,VIEW_HISTORY,CAT_MUSIC_ASSISTANT };
+         for(int i=0;i<(int)(sizeof CATS/sizeof CATS[0]);i++){
+             if(!DISKOS_AUDIOBOOKS && CATV[i]==CAT_BOOKS) continue;   /* compile-time gate (DISKOS_AUDIOBOOKS, currently 1): hides the Books row when the audiobook feature is built out */
+             lv_obj_t *r = base_row();
+diff --git a/ui/ma.c b/ui/ma.c
+index 711f5e8..da9df55 100644
+--- a/ui/ma.c
++++ b/ui/ma.c
+@@ -202,6 +202,7 @@ void ma_mode_leaving(void){
+ }
+ /* Music's buttons drive Music Assistant while it's connected */
+ int ma_controls(void){ return ma_is_on() && g_pid > 0 && (g_state == MA_READY || g_state == MA_PLAYING); }
++int ma_has_track(void){ return ma_controls() && g_mt[0]; }
+ void ma_send(const char *cmd){
+     int fd = open("/tmp/ma/cmd", O_WRONLY | O_NONBLOCK); if(fd < 0) return;
+     char b[48]; int n = snprintf(b, sizeof b, "%s\n", cmd);
+diff --git a/ui/ma.h b/ui/ma.h
+index bb6ff0f..50660b9 100644
+--- a/ui/ma.h
++++ b/ui/ma.h
+@@ -17,6 +17,7 @@ int  ma_pairing_shown(void);         /* a pairing code is on screen: keep it lit
+ void ma_restart(void);               /* new settings: restart the helper if it runs */
+ void ma_delay_changed(void);         /* Sync Delay moved: restart once it settles */
+ void ma_mode_leaving(void);          /* another working mode was picked */
++int  ma_has_track(void);
+ int  ma_controls(void);              /* Music's buttons go to Music Assistant */
+ void ma_send(const char *cmd);       /* toggle | play | pause | next | previous | seek <ms> */
+ int  ma_seek(long ms);
+diff --git a/ui/ma_browser.c b/ui/ma_browser.c
+new file mode 100644
+index 0000000..e112c2f
+--- /dev/null
++++ b/ui/ma_browser.c
+@@ -0,0 +1,1311 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "ma_browser_api.h"
++#include "ma_download.h"
++#include "ma.h"
++#include "config.h"
++#include "discshelf.h"
++#include "ipc.h"
++#include "vlist.h"
++#include "screens.h"
++#include "sdio.h"
++#include "theme.h"
++#include "theme_kit.h"
++#include <ctype.h>
++#include <fcntl.h>
++#include <pthread.h>
++#include <stdatomic.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <time.h>
++
++#define TOKEN_PATH "/usr/data/ma-browser.token"
++#define CARD_TOKEN "/tmp/sdcard/music-assistant-token.txt"
++
++enum page {
++    HOME, OUTPUT, ALBUMS, PLAYLISTS, RADIO, ARTISTS, SONGS, ARTIST_ALBUMS,
++    ITEM, TRACKS, QUEUE, SETUP, SEARCH
++};
++static const char *const titles[] = {
++    "Music Assistant", "Output", "Albums", "Playlists", "Radio", "Artists", "Tracks",
++    "Artist albums", "Play", "Tracks", "Queue", "Setup", "Search"
++};
++
++static lv_obj_t *root, *status_text, *list;
++static vlist_t rows;
++static FILE *catalog;
++static unsigned count, restore_y;
++static int more, list_failed;
++static enum page view, item_source;
++static unsigned revision, pending_revision, offset, item_offset, artist_offset;
++static int busy, wanted, quiet, pending_quiet, search_mode;
++static atomic_bool done;
++static mab_request_t request;
++static mab_result_t result;
++static mab_item_t player, item, artist, download_collection, queued_download;
++static int download_collection_is_playlist, requested_copy, queued_download_kind;
++static unsigned offline_checked_revision;
++static char requested_plan[680], remove_plan[680];
++static char current_music_file[512], requested_playlist[160];
++static FILE *incoming_paths, *incoming_art;
++static char server[32], token[MAB_TOKEN_SIZE], search[256], message[96];
++static uint32_t last_poll;
++static int action_pending, browse_resume;
++static enum mab_operation pending_action;
++static char pending_media[512];
++static unsigned pending_index;
++static unsigned remote_generation, pending_remote, poll_failures;
++static int remote_refresh, transport_pending, volume_pending, volume_value, volume_steps;
++static enum mab_operation queued_control;
++static unsigned control_value;
++static char remote_player[160], requested_cover[160], displayed_cover[160];
++static char incoming_dir[64], cover_dir[64];
++
++#define BACKDROP_SIZE 360
++typedef struct {
++    char server[32], token[MAB_TOKEN_SIZE], id[160];
++    uint8_t *pixels;
++    atomic_bool ready;
++} backdrop_job_t;
++static backdrop_job_t backdrop_job;
++static lv_obj_t *backdrop_image;
++static lv_image_dsc_t backdrop_dsc;
++static uint8_t *backdrop_pixels;
++static char backdrop_id[160], backdrop_host[32], attempted_id[160], attempted_host[32];
++static unsigned attempted_revision;
++static int backdrop_busy;
++#define THUMB_SIDE 32
++#define THUMB_CACHE_SIZE 28
++typedef struct {
++    char host[32], id[160];
++    uint32_t used;
++    unsigned refs;
++    lv_image_dsc_t image;
++    uint8_t *pixels;
++} thumb_cache_t;
++typedef struct {
++    lv_obj_t *image, *placeholder;
++    int row;
++    char id[160];
++    thumb_cache_t *cache;
++} thumb_row_t;
++static thumb_cache_t thumb_cache[THUMB_CACHE_SIZE];
++static thumb_row_t thumb_rows[32];
++static backdrop_job_t thumb_job;
++static int thumb_busy;
++static uint32_t thumb_clock;
++int artdec_inproc(const char *mode, const char *input, const char *out);
++
++static void draw(void);
++static void load(void);
++static void add_list_row(int index);
++static void start_download(const mab_item_t *media, int playlist);
++
++static const char *view_art(void)
++{
++    if (view == ITEM || view == TRACKS) return item.image_id;
++    if (view == ARTIST_ALBUMS) return artist.image_id;
++    return "";
++}
++
++static int backdrop_matches(void)
++{
++    return backdrop_pixels && !strcmp(backdrop_host, server) && !strcmp(backdrop_id, view_art());
++}
++
++static void backdrop_refresh(void)
++{
++    if (!backdrop_image) return;
++    if (!backdrop_matches()) {
++        lv_obj_add_flag(backdrop_image, LV_OBJ_FLAG_HIDDEN);
++        return;
++    }
++    lv_image_set_src(backdrop_image, &backdrop_dsc);
++    lv_obj_center(backdrop_image);
++    lv_obj_remove_flag(backdrop_image, LV_OBJ_FLAG_HIDDEN);
++}
++
++static uint8_t *decode_art(const char *input, const char *raw, int thumbnail)
++{
++    int raw_side = BACKDROP_SIZE;
++    int side = thumbnail ? THUMB_SIDE : BACKDROP_SIZE;
++    if (artdec_inproc("saver", input, raw)) return NULL;
++    uint8_t *pixels = malloc((size_t)side * side * 4u);
++    FILE *file = pixels ? fopen(raw, "rb") : NULL;
++    int ok = 0;
++    if (file && !thumbnail) {
++        size_t size = (size_t)side * side * 4u;
++        ok = fread(pixels, 1, size, file) == size;
++    } else if (file) {
++        uint8_t row[BACKDROP_SIZE * 4];
++        ok = 1;
++        for (int y = 0; ok && y < side; y++) {
++            int source_y = (y * raw_side + raw_side / 2) / side;
++            ok = !fseek(file, (long)source_y * raw_side * 4, SEEK_SET) &&
++                 fread(row, 4, raw_side, file) == (size_t)raw_side;
++            for (int x = 0; ok && x < side; x++) {
++                int source_x = (x * raw_side + raw_side / 2) / side;
++                memcpy(pixels + (y * side + x) * 4, row + source_x * 4, 4);
++            }
++        }
++    }
++    if (file) fclose(file);
++    if (!ok) { free(pixels); return NULL; }
++    return pixels;
++}
++
++static void *image_worker(void *arg)
++{
++    backdrop_job_t *job = arg;
++    int thumbnail = job == &thumb_job;
++    mab_request_t auth = {0};
++    strcpy(auth.server, job->server);
++    strcpy(auth.token, job->token);
++    size_t size = 0;
++    unsigned char *body = mab_image_fetch(&auth, job->id, &size);
++    explicit_bzero(auth.token, sizeof auth.token);
++    explicit_bzero(job->token, sizeof job->token);
++    char directory[] = "/tmp/.mab-background-XXXXXX";
++    if (body && size >= 8 && mkdtemp(directory)) {
++        char image[96], raw[96];
++        snprintf(image, sizeof image, "%s/image", directory);
++        snprintf(raw, sizeof raw, "%s/raw", directory);
++        FILE *file = fopen(image, "wb");
++        int ok = file && fwrite(body, 1, size, file) == size;
++        if (file && fclose(file)) ok = 0;
++        free(body);
++        body = NULL;
++        if (ok) job->pixels = decode_art(image, raw, thumbnail);
++        unlink(raw);
++        unlink(image);
++        rmdir(directory);
++    }
++    free(body);
++    atomic_store_explicit(&job->ready, true, memory_order_release);
++    return NULL;
++}
++
++static int start_image_job(backdrop_job_t *job, const char *id)
++{
++    strcpy(job->server, server);
++    strcpy(job->token, token);
++    strcpy(job->id, id);
++    atomic_store_explicit(&job->ready, false, memory_order_relaxed);
++    pthread_attr_t attr;
++    pthread_t thread;
++    pthread_attr_init(&attr);
++    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
++    pthread_attr_setstacksize(&attr, 128 * 1024);
++    int started = pthread_create(&thread, &attr, image_worker, job) == 0;
++    pthread_attr_destroy(&attr);
++    if (!started) explicit_bzero(job->token, sizeof job->token);
++    return started;
++}
++
++static void backdrop_tick(int visible)
++{
++    if (backdrop_busy && atomic_load_explicit(&backdrop_job.ready, memory_order_acquire)) {
++        backdrop_busy = 0;
++        if (backdrop_job.pixels && visible && !strcmp(backdrop_job.server, server) &&
++            !strcmp(backdrop_job.id, view_art())) {
++            if (backdrop_image) lv_image_set_src(backdrop_image, NULL);
++            lv_image_cache_drop(&backdrop_dsc);
++            free(backdrop_pixels);
++            backdrop_pixels = backdrop_job.pixels;
++            backdrop_job.pixels = NULL;
++            strcpy(backdrop_id, backdrop_job.id);
++            strcpy(backdrop_host, backdrop_job.server);
++            backdrop_dsc = (lv_image_dsc_t){
++                .header = {.magic=LV_IMAGE_HEADER_MAGIC, .cf=LV_COLOR_FORMAT_XRGB8888,
++                           .w=BACKDROP_SIZE,.h=BACKDROP_SIZE,.stride=BACKDROP_SIZE*4},
++                .data=backdrop_pixels,.data_size=BACKDROP_SIZE*BACKDROP_SIZE*4u
++            };
++            backdrop_refresh();
++        } else if (backdrop_job.pixels) {
++            free(backdrop_job.pixels);
++            backdrop_job.pixels = NULL;
++            attempted_id[0] = 0;
++        }
++    }
++    const char *id = view_art();
++    if (!visible || backdrop_busy || !id[0] || !server[0] || !token[0] || backdrop_matches() ||
++        (attempted_revision == revision && !strcmp(attempted_id, id) && !strcmp(attempted_host,server)))
++        return;
++    strcpy(attempted_id, id);
++    strcpy(attempted_host, server);
++    attempted_revision = revision;
++    backdrop_busy = start_image_job(&backdrop_job, id);
++
++}
++
++static thumb_cache_t *find_thumb(const char *id)
++{
++    for (unsigned i = 0; i < THUMB_CACHE_SIZE; i++)
++        if (!strcmp(thumb_cache[i].host, server) && !strcmp(thumb_cache[i].id, id))
++            return &thumb_cache[i];
++    return NULL;
++}
++
++static void use_thumb(thumb_row_t *row, thumb_cache_t *entry)
++{
++    if (row->cache == entry) return;
++    if (row->cache) row->cache->refs--;
++    row->cache = entry;
++    if (!entry) return;
++    entry->used = ++thumb_clock;
++    entry->refs++;
++    if (entry->pixels) {
++        lv_image_set_src(row->image, &entry->image);
++        lv_obj_add_flag(row->placeholder, LV_OBJ_FLAG_HIDDEN);
++    }
++}
++
++static void thumb_deleted(lv_event_t *event)
++{
++    thumb_row_t *row = lv_event_get_user_data(event);
++    use_thumb(row, NULL);
++    row->image = NULL;
++}
++
++static void thumb_row(lv_obj_t *box, const char *id, int index)
++{
++    lv_obj_t *image = lv_image_create(box);
++    lv_obj_set_size(image, THUMB_SIDE, THUMB_SIDE);
++    lv_obj_align(image, LV_ALIGN_LEFT_MID, 5, 0);
++    lv_obj_set_style_bg_color(image, theme_ma_chrome(MA_CHROME_SURFACE), 0);
++    lv_obj_set_style_bg_opa(image, LV_OPA_TRANSP, 0);
++    lv_obj_t *placeholder = lv_label_create(image);
++    lv_obj_set_style_text_font(placeholder, TF(UI_14), 0);
++    lv_obj_set_style_text_color(placeholder, TC(TEXT_SECONDARY), 0);
++    lv_label_set_text(placeholder, LV_SYMBOL_AUDIO);
++    lv_obj_center(placeholder);
++    kit_keep(placeholder);
++    lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
++    kit_keep(image);
++    if (!id[0]) return;
++    for (unsigned i = 0; i < sizeof thumb_rows / sizeof thumb_rows[0]; i++) {
++        if (thumb_rows[i].image) continue;
++        thumb_rows[i] = (thumb_row_t){.image=image,.placeholder=placeholder,.row=index};
++        strcpy(thumb_rows[i].id, id);
++        lv_obj_add_event_cb(image, thumb_deleted, LV_EVENT_DELETE, &thumb_rows[i]);
++        use_thumb(&thumb_rows[i], find_thumb(id));
++        break;
++    }
++}
++
++static void thumbs_tick(int visible)
++{
++    if (thumb_busy && atomic_load_explicit(&thumb_job.ready, memory_order_acquire)) {
++        thumb_busy = 0;
++        thumb_cache_t *slot = NULL;
++        if (!strcmp(thumb_job.server, server)) {
++            for (unsigned i = 0; i < THUMB_CACHE_SIZE; i++)
++                if (!thumb_cache[i].refs && (!slot || thumb_cache[i].used < slot->used))
++                    slot = &thumb_cache[i];
++        }
++        if (slot) {
++            lv_image_cache_drop(&slot->image);
++            free(slot->pixels);
++            strcpy(slot->host, thumb_job.server);
++            strcpy(slot->id, thumb_job.id);
++            slot->used = ++thumb_clock;
++            slot->pixels = thumb_job.pixels;
++            slot->image = (lv_image_dsc_t){
++                .header = {.magic=LV_IMAGE_HEADER_MAGIC,.cf=LV_COLOR_FORMAT_XRGB8888,
++                           .w=THUMB_SIDE,.h=THUMB_SIDE,.stride=THUMB_SIDE*4},
++                .data=slot->pixels,.data_size=THUMB_SIDE*THUMB_SIDE*4u
++            };
++        } else free(thumb_job.pixels);
++        thumb_job.pixels = NULL;
++    }
++    if (!visible || !list || (view != ALBUMS && view != ARTIST_ALBUMS)) return;
++    int first = lv_obj_get_scroll_y(list) / 43;
++    thumb_row_t *next = NULL;
++    for (unsigned i = 0; i < sizeof thumb_rows / sizeof thumb_rows[0]; i++) {
++        thumb_row_t *row = &thumb_rows[i];
++        if (!row->image || row->cache || row->row < first || row->row > first + 4) continue;
++        thumb_cache_t *cached = find_thumb(row->id);
++        if (cached) use_thumb(row, cached);
++        else if (!next || row->row < next->row) next = row;
++    }
++    if (next && !thumb_busy && !backdrop_busy && server[0] && token[0])
++        thumb_busy = start_image_job(&thumb_job, next->id);
++}
++
++static int is_collection(enum page source)
++{
++    return source == ALBUMS || source == ARTIST_ALBUMS || source == PLAYLISTS;
++}
++
++static void plan_key(const mab_item_t *media, char *out, size_t cap)
++{
++    if (!media->id[0]) { out[0]=0; return; }
++    snprintf(out,cap,"%s/%s",server,media->id);
++}
++
++static int read_token(const char *path, char *out, const char *expected_server)
++{
++    int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
++    if (fd < 0) return 0;
++    struct stat state;
++    char data[MAB_TOKEN_SIZE + sizeof server + 4];
++    int valid = 0;
++    if (fstat(fd, &state) == 0 && S_ISREG(state.st_mode) && state.st_size > 0 &&
++        state.st_size < (off_t)sizeof data) {
++        size_t length = (size_t)state.st_size;
++        ssize_t n = read(fd, data, length);
++        if (n == (ssize_t)length && !memchr(data, 0, length)) {
++            while (length && (data[length - 1] == '\r' || data[length - 1] == '\n'))
++                length--;
++            data[length] = 0;
++            char *value = data;
++            if (expected_server) {
++                char *separator = strchr(data, '\n');
++                if (separator) {
++                    *separator = 0;
++                    if (!strcmp(data, expected_server)) value = separator + 1;
++                }
++            }
++            if ((!expected_server || value != data) && mab_valid_token(value)) {
++                strcpy(out, value);
++                valid = 1;
++            }
++        }
++    }
++    close(fd);
++    explicit_bzero(data, sizeof data);
++    return valid;
++}
++
++static int store_token(const char *value)
++{
++    char path[] = TOKEN_PATH ".XXXXXX";
++    int fd = mkstemp(path);
++    if (fd < 0) return 0;
++    size_t n = strlen(value);
++    size_t host_length = strlen(server);
++    int ok = write(fd, server, host_length) == (ssize_t)host_length &&
++             write(fd, "\n", 1) == 1 && write(fd, value, n) == (ssize_t)n && fsync(fd) == 0;
++    if (close(fd) != 0) ok = 0;
++    if (ok) ok = rename(path, TOKEN_PATH) == 0;
++    if (!ok) unlink(path);
++    return ok;
++}
++
++static void tell(const char *text)
++{
++    snprintf(message, sizeof message, "%s", text);
++    if (status_text) lv_label_set_text(status_text, message);
++}
++
++static void import_token(lv_event_t *event)
++{
++    (void)event;
++    if (!server[0]) {
++        tell("Set the server address first");
++        return;
++    }
++    char incoming[MAB_TOKEN_SIZE] = {0};
++    if (!sd_io_begin()) {
++        tell("Insert a mounted microSD card");
++        return;
++    }
++    int ok = read_token(CARD_TOKEN, incoming, NULL);
++    sd_io_end();
++    if (!ok) tell("Token file missing or invalid");
++    else if (!store_token(incoming)) tell("Could not save token");
++    else {
++        memcpy(token, incoming, sizeof token);
++        tell("Token imported. Remove it from SD.");
++    }
++    explicit_bzero(incoming, sizeof incoming);
++}
++
++static void remove_cover(char *directory)
++{
++    if (!directory[0]) return;
++    char path[96];
++    snprintf(path, sizeof path, "%s/cover.jpg", directory);
++    unlink(path);
++    rmdir(directory);
++    directory[0] = 0;
++}
++
++static void fetch_cover(void)
++{
++    size_t size;
++    unsigned char *body = mab_image_fetch(&request, result.image_id, &size);
++    if (!body) return;
++    int image = size >= 8 && ((body[0] == 0xff && body[1] == 0xd8) ||
++                !memcmp(body, "\x89PNG\r\n\x1a\n", 8));
++    char directory[] = "/tmp/.mab-art-XXXXXX";
++    if (image && mkdtemp(directory)) {
++        char path[96];
++        snprintf(path, sizeof path, "%s/cover.jpg", directory);
++        FILE *file = fopen(path, "wb");
++        if (file) {
++            int ok = fwrite(body, 1, size, file) == size;
++            if (!fclose(file) && ok) strcpy(incoming_dir, directory);
++        }
++        if (!incoming_dir[0]) remove_cover(directory);
++    }
++    free(body);
++}
++
++int ma_browser_remote_active(void)
++{
++    return remote_player[0] != 0;
++}
++
++void ma_browser_release_remote(void)
++{
++    remote_generation++;
++    browse_resume = 0;
++    remote_player[0] = 0;
++    remote_refresh = transport_pending = volume_pending = volume_steps = 0;
++    ipc_clear_remote();
++    remove_cover(cover_dir);
++    displayed_cover[0] = current_music_file[0] = 0;
++    memset(&download_collection, 0, sizeof download_collection);
++}
++
++int ma_browser_control(const char *command, long value)
++{
++    if (!ma_browser_remote_active()) return -1;
++    if (!strcmp(command, "volume")) {
++        volume_value = (int)value;
++        volume_pending = 1;
++        return 0;
++    }
++    if (!strcmp(command, "louder") || !strcmp(command, "quieter")) {
++        int step = command[0] == 'l' ? 1 : -1;
++        volume_steps = LV_CLAMP(-10, volume_steps + step, 10);
++        return 0;
++    }
++    if (!strcmp(command, "seek")) queued_control = MAB_SEEK;
++    else if (!strcmp(command, "toggle")) queued_control = MAB_TOGGLE;
++    else if (!strcmp(command, "next")) queued_control = MAB_NEXT;
++    else if (!strcmp(command, "previous")) queued_control = MAB_PREVIOUS;
++    else return -1;
++    control_value = value > 0 ? (unsigned)value : 0;
++    transport_pending = 1;
++    return 0;
++}
++
++static FILE *offline_art(void)
++{
++    size_t size=0;
++    unsigned char *body=mab_image_fetch(&request,result.image_id,&size);
++    FILE *image=NULL;
++    if(body && size>=8 &&
++       ((body[0]==0xff && body[1]==0xd8) || !memcmp(body,"\x89PNG\r\n\x1a\n",8))){
++        image=tmpfile();
++        if(image && (fwrite(body,1,size,image)!=size || fflush(image) || fseek(image,0,SEEK_SET))){
++            fclose(image);
++            image=NULL;
++        }
++    }
++    free(body);
++    return image;
++}
++
++static void *worker(void *unused)
++{
++    (void)unused;
++    if (requested_copy) {
++        incoming_paths = tmpfile();
++        if (incoming_paths) mab_download_paths(&request, &result, incoming_paths);
++        else snprintf(result.error, sizeof result.error, "Could not prepare file list");
++        if(requested_copy==1 && request.operation==MAB_ALBUM_TRACKS &&
++           !result.error[0] && result.count && result.image_id[0])
++            incoming_art=offline_art();
++    } else mab_request(&request, &result);
++    if (request.operation == MAB_NOW && result.image_id[0] &&
++        strcmp(requested_cover, result.image_id))
++        fetch_cover();
++    if (request.operation == MAB_NOW && !result.error[0]) {
++        mab_request_t player_status = request;
++        mab_result_t status;
++        player_status.operation = MAB_PLAYER;
++        mab_request(&player_status, &status);
++        explicit_bzero(player_status.token, sizeof player_status.token);
++        if (!status.error[0] && status.volume >= 0 && status.volume <= 100)
++            result.volume = status.volume;
++    }
++    explicit_bzero(request.token, sizeof request.token);
++    atomic_store_explicit(&done, true, memory_order_release);
++    return NULL;
++}
++
++static int begin_request(enum mab_operation operation, const char *media, unsigned index,
++                         const char *copy_provider, const char *playlist,
++                         int copy_mode, const mab_item_t *plan_media)
++{
++    if (busy) return 0;
++    if (!server[0] || !token[0]) {
++        tell("Set server and import a token");
++        return 0;
++    }
++    int needs_player = (operation >= MAB_NOW && operation <= MAB_JUMP) || operation == MAB_SEEK || operation == MAB_VOLUME;
++    const char *target = quiet ? remote_player : player.id;
++    if (needs_player && (!target[0] || strlen(target) >= sizeof request.player)) {
++        tell("Select an output first");
++        return 0;
++    }
++    request = (mab_request_t){.operation = operation, .offset = index};
++    memcpy(request.server, server, sizeof server);
++    memcpy(request.token, token, sizeof token);
++    if (operation == MAB_PLAYERS)
++        snprintf(request.search, sizeof request.search, "%s", cfg_get_str("ma_preferred_output", ""));
++    else memcpy(request.search, search, sizeof search);
++    if (copy_provider || operation == MAB_ALBUM_TRACKS || operation == MAB_PLAYLIST_TRACKS)
++        snprintf(request.provider, sizeof request.provider, "%s", copy_provider ? copy_provider : item.provider);
++    requested_copy = copy_mode;
++    if (plan_media) plan_key(plan_media,requested_plan,sizeof requested_plan);
++    else requested_plan[0]=0;
++    snprintf(requested_playlist, sizeof requested_playlist, "%s", playlist ? playlist : "");
++    if (operation == MAB_ARTIST_ALBUMS)
++        snprintf(request.provider, sizeof request.provider, "%s", artist.provider);
++    if (needs_player) strcpy(request.player, target);
++    snprintf(requested_cover, sizeof requested_cover, "%s", displayed_cover);
++    if (media) snprintf(request.media, sizeof request.media, "%s", media);
++    pthread_t thread;
++    pthread_attr_t attr;
++    pthread_attr_init(&attr);
++    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
++    pthread_attr_setstacksize(&attr, 128 * 1024);
++    atomic_store_explicit(&done, false, memory_order_relaxed);
++    int rc = pthread_create(&thread, &attr, worker, NULL);
++    pthread_attr_destroy(&attr);
++    if (rc) {
++        explicit_bzero(request.token, sizeof request.token);
++        tell("Could not start connection");
++        return 0;
++    }
++    pending_revision = revision;
++    pending_remote = remote_generation;
++    pending_quiet = quiet;
++    busy = 1;
++    if (!quiet && (!list || !index) && copy_mode!=2) tell(requested_copy ? "Preparing download..." : "Connecting...");
++    return 1;
++}
++
++static int begin(enum mab_operation operation, const char *media, unsigned index)
++{
++    return begin_request(operation, media, index, NULL, NULL, 0, NULL);
++}
++
++static void destination_at(enum page next, unsigned start)
++{
++    revision++;
++    view = next;
++    offset = count = 0;
++    restore_y = start;
++    more = list_failed = 0;
++    if (catalog) fclose(catalog);
++    catalog = NULL;
++    wanted = action_pending = 0;
++    message[0] = 0;
++    draw();
++    load();
++}
++
++static void destination(enum page next)
++{
++    destination_at(next, 0);
++}
++
++static void load(void)
++{
++    if (busy) {
++        wanted = 1;
++        return;
++    }
++    switch (view) {
++    case ALBUMS: begin(MAB_ALBUMS, NULL, offset); break;
++    case PLAYLISTS: begin(MAB_PLAYLISTS, NULL, offset); break;
++    case RADIO: begin(MAB_RADIO, NULL, offset); break;
++    case ARTISTS: begin(MAB_ARTISTS, NULL, offset); break;
++    case SONGS: begin(MAB_SONGS, NULL, offset); break;
++    case ARTIST_ALBUMS: begin(MAB_ARTIST_ALBUMS, artist.item_id, offset); break;
++    case TRACKS: begin(item_source == PLAYLISTS ? MAB_PLAYLIST_TRACKS : MAB_ALBUM_TRACKS,
++                       item.item_id, offset); break;
++    case OUTPUT: begin(MAB_PLAYERS, NULL, offset); break;
++    case HOME: if (!player.id[0] && server[0] && token[0]) begin(MAB_PLAYERS, NULL, 0); break;
++    case QUEUE: begin(MAB_QUEUE, NULL, offset); break;
++    default: break;
++    }
++}
++
++static void now_update(void)
++{
++    snprintf(current_music_file, sizeof current_music_file, "%s", result.preferred.folder);
++    if (strcmp(displayed_cover, result.image_id)) {
++        remove_cover(cover_dir);
++        strcpy(cover_dir, incoming_dir);
++        incoming_dir[0] = 0;
++        snprintf(displayed_cover, sizeof displayed_cover, "%s", cover_dir[0] ? result.image_id : "");
++    }
++    char path[96] = "/tmp/.mab-no-art";
++    if (cover_dir[0]) snprintf(path, sizeof path, "%s/track", cover_dir);
++    int playing = !strcmp(result.state, "playing");
++    long position = result.elapsed_ms;
++    double drift = difftime(time(NULL), (time_t)result.elapsed_updated);
++    if (playing && result.elapsed_updated && drift > 0 && drift < 120 &&
++        position < 2147363000L)
++        position += (long)(drift * 1000);
++    ipc_set_remote(result.track, result.artist, result.album, path, result.duration_ms, position, playing, result.volume < 0 ? -1 : (result.volume * 120 + 50) / 100);
++}
++
++static int list_operation(enum mab_operation operation)
++{
++    return (operation <= MAB_QUEUE && operation != MAB_NOW) ||
++           (operation >= MAB_ARTISTS && operation <= MAB_ARTIST_ALBUMS);
++}
++
++static void list_append(void)
++{
++    if (request.operation == MAB_PLAYERS && !player.id[0] && result.preferred.id[0])
++        player = result.preferred;
++    if (!list) {
++        tell("");
++        draw();
++        return;
++    }
++    if (!catalog) catalog = tmpfile();
++    if (!catalog || fseek(catalog, (long)count * sizeof(mab_item_t), SEEK_SET) ||
++        fwrite(result.items, sizeof(mab_item_t), result.count, catalog) != result.count ||
++        fflush(catalog)) {
++        tell("Unable to cache results");
++        list_failed = 1;
++        return;
++    }
++    count += result.count;
++    offset += result.count;
++    more = result.more && result.count;
++    vlist_extend(&rows, (int)count);
++    if (restore_y) {
++        int bottom = lv_obj_get_scroll_y(list) + lv_obj_get_scroll_bottom(list);
++        if (!more || bottom >= (int)restore_y) {
++            lv_obj_scroll_to_y(list, (int)restore_y, LV_ANIM_OFF);
++            restore_y = 0;
++        }
++    }
++    tell(count ? "" : "Nothing found");
++}
++
++static void tick(lv_timer_t *timer)
++{
++    (void)timer;
++    int visible = screen_current() == SCR_MA_BROWSER;
++    backdrop_tick(visible);
++    thumbs_tick(visible);
++    int transfer_active=ma_download_active();
++    ma_download_tick();
++    if (visible && transfer_active && !ma_download_active()) {
++        int y=list?lv_obj_get_scroll_y(list):0;
++        draw();
++        if(list && y>0)lv_obj_scroll_to_y(list,y,LV_ANIM_OFF);
++    }
++    if (visible && ma_download_active() && status_text &&
++        strcmp(lv_label_get_text(status_text), ma_download_status()))
++        lv_label_set_text(status_text, ma_download_status());
++    if (busy && atomic_load_explicit(&done, memory_order_acquire)) {
++        busy = 0;
++        if (requested_copy) {
++            if (visible && requested_copy==1) tell("");
++            FILE *paths = incoming_paths, *image=incoming_art;
++            incoming_paths = incoming_art = NULL;
++            if (result.error[0] || !result.count) {
++                if (paths) fclose(paths);
++                if (image) fclose(image);
++                if (requested_copy==1)
++                    ui_toast(result.error[0] ? result.error : "No original files on the music share for this item");
++            } else {
++                ma_download_write_plan(requested_plan,paths);
++                if (requested_copy==1 && image) ma_download_start_album(paths,image,result.more);
++                else if (requested_copy==1) ma_download_start(NULL, paths, requested_playlist, result.more);
++                else {
++                    fclose(paths);
++                    if(visible && pending_revision==revision && view==ITEM) {
++                        if (!item.image_id[0] && result.image_id[0])
++                            snprintf(item.image_id, sizeof item.image_id, "%s", result.image_id);
++                        draw();
++                    }
++                }
++            }
++        } else if (pending_quiet && pending_remote == remote_generation) {
++            if (result.error[0]) {
++                if (request.operation != MAB_NOW) ui_toast(result.error);
++                else if (++poll_failures >= 3) {
++                    ma_browser_release_remote();
++                    ui_toast("Music Assistant disconnected");
++                }
++            } else if (request.operation == MAB_NOW) {
++                poll_failures = 0;
++                now_update();
++            } else remote_refresh = 1;
++        } else if (!pending_quiet && visible && pending_revision == revision) {
++            if (result.error[0]) {
++                tell(result.error);
++                if (list_operation(request.operation)) list_failed = 1;
++            } else if (list_operation(request.operation)) {
++                list_append();
++            } else if (request.operation == MAB_PLAY || request.operation == MAB_JUMP) {
++                ma_browser_release_remote();
++                if (request.operation == MAB_PLAY && view == ITEM &&
++                    (item_source == ALBUMS || item_source == ARTIST_ALBUMS || item_source == PLAYLISTS)) {
++                    download_collection = item;
++                    download_collection_is_playlist = item_source == PLAYLISTS;
++                }
++                const char *name = cfg_get_str("ma_name", "");
++                if (strcasecmp(player.title, name[0] ? name : "Snowsky Disc")) {
++                    strcpy(remote_player, request.player);
++                    remote_refresh = 1;
++                    poll_failures = 0;
++                }
++                tell("");
++                browse_resume = 1;
++                if (th_disco_family() || th_null()) screen_home();
++                else screen_show(SCR_NOWPLAYING);
++            } else if (request.operation == MAB_ADD) tell("Added to queue");
++        }
++        remove_cover(incoming_dir);
++    }
++    if (busy) return;
++    if (visible && action_pending) {
++        action_pending = 0;
++        if (begin(pending_action, pending_media, pending_index)) return;
++    }
++    if (ma_browser_remote_active() && (transport_pending || volume_pending || volume_steps || remote_refresh || lv_tick_elaps(last_poll) >= 4500)) {
++        quiet = 1;
++        if (transport_pending) {
++            if (begin(queued_control, NULL, control_value)) transport_pending = 0;
++        } else if (volume_pending) {
++            if (begin(MAB_VOLUME, NULL, (unsigned)volume_value)) volume_pending = 0;
++        } else if (volume_steps) {
++            int louder = volume_steps > 0;
++            if (begin(louder ? MAB_LOUDER : MAB_QUIETER, NULL, 0)) volume_steps += louder ? -1 : 1;
++        } else if (begin(MAB_NOW, NULL, 0)) {
++            remote_refresh = 0;
++            last_poll = lv_tick_get();
++        }
++        quiet = 0;
++        if (busy) return;
++    }
++    if (queued_download_kind) {
++        int playlist = queued_download_kind == 2;
++        queued_download_kind = 0;
++        start_download(&queued_download, playlist);
++        if (busy) return;
++    }
++    if (!visible) return;
++    if (view==ITEM && is_collection(item_source) && offline_checked_revision!=revision &&
++        item.item_id[0] && item.provider[0]) {
++        offline_checked_revision=revision;
++        if(begin_request(item_source==PLAYLISTS?MAB_PLAYLIST_TRACKS:MAB_ALBUM_TRACKS,
++                         item.item_id,0,item.provider,NULL,2,&item))return;
++    }
++    if (list) vlist_follow(&rows);
++    if (wanted || (list && more && !list_failed &&
++                  (restore_y || lv_obj_get_scroll_bottom(list) < 130))) {
++        wanted = 0;
++        load();
++    }
++}
++
++static void open_subpage(lv_event_t *event)
++{
++    enum page next = (enum page)(intptr_t)lv_event_get_user_data(event);
++    if (view == HOME) {
++        search[0] = 0;
++        search_mode = 0;
++    } else if (view == SEARCH) {
++        search_mode = 1;
++    }
++    destination(next);
++}
++
++static void retry(lv_event_t *event)
++{
++    (void)event;
++    if (list_failed && !busy) {
++        list_failed = 0;
++        load();
++    }
++}
++
++static void search_done(const char *value)
++{
++    if (!value) return;
++    snprintf(search, sizeof search, "%s", value);
++    destination(view);
++}
++
++static void search_click(lv_event_t *event)
++{
++    (void)event;
++    if (!busy) kbinput_open("Filter", search, search_done);
++}
++
++static void server_done(const char *value)
++{
++    if (!value) return;
++    if (!mab_valid_server(value)) {
++        tell("Enter a private IPv4 address");
++        return;
++    }
++    if (cfg_set_str("ma_browser_host", value)) {
++        tell("Could not save server");
++        return;
++    }
++    if (strcmp(server, value)) {
++        ma_browser_release_remote();
++        memset(&player, 0, sizeof player);
++        explicit_bzero(token, sizeof token);
++        read_token(TOKEN_PATH, token, value);
++    }
++    snprintf(server, sizeof server, "%s", value);
++    draw();
++}
++
++static void server_click(lv_event_t *event)
++{
++    (void)event;
++    kbinput_open("Server IP or IP:port", server, server_done);
++}
++
++static int catalog_item(unsigned index, mab_item_t *record)
++{
++    return catalog && index < count &&
++           !fseek(catalog, (long)index * sizeof *record, SEEK_SET) &&
++           fread(record, sizeof *record, 1, catalog) == 1;
++}
++
++static void play_action(enum mab_operation operation, const char *media, unsigned index)
++{
++    if (!busy) {
++        begin(operation, media, index);
++    } else if (pending_quiet || list_operation(request.operation)) {
++        action_pending = 1;
++        pending_action = operation;
++        pending_index = index;
++        snprintf(pending_media, sizeof pending_media, "%s", media ? media : "");
++    }
++}
++
++static void choose(lv_event_t *event)
++{
++    unsigned index = (unsigned)(uintptr_t)lv_event_get_user_data(event);
++    mab_item_t record;
++    if (!catalog_item(index, &record)) return;
++    unsigned y = (unsigned)lv_obj_get_scroll_y(list);
++    if (view == QUEUE) {
++        play_action(MAB_JUMP, NULL, index);
++        return;
++    }
++    if (!record.id[0]) {
++        tell("Item unavailable");
++        return;
++    }
++    if (view == ARTISTS) {
++        artist = record;
++        if (!artist.item_id[0] || !artist.provider[0]) {
++            tell("Artist albums unavailable");
++            return;
++        }
++        artist_offset = y;
++        destination(ARTIST_ALBUMS);
++        return;
++    }
++    if (view == TRACKS || ((view == SONGS || view == RADIO) && player.id[0])) {
++        play_action(MAB_PLAY, record.id, 0);
++        return;
++    }
++    if (view == OUTPUT) {
++        player = record;
++        destination(HOME);
++        return;
++    }
++    item = record;
++    item_source = view;
++    item_offset = y;
++    destination(ITEM);
++}
++
++static void action(lv_event_t *event)
++{
++    enum mab_operation operation = (enum mab_operation)(intptr_t)lv_event_get_user_data(event);
++    if (!player.id[0]) { destination(OUTPUT); return; }
++    play_action(operation, item.id, 0);
++}
++
++static void start_download(const mab_item_t *media, int playlist)
++{
++    if (ma_download_active()) { ui_toast(ma_download_status()); return; }
++    if (media->item_id[0] && media->provider[0]) {
++        if (busy) {
++            queued_download = *media;
++            queued_download_kind = playlist ? 2 : 1;
++            ui_toast("Preparing download");
++            return;
++        }
++        begin_request(playlist ? MAB_PLAYLIST_TRACKS : MAB_ALBUM_TRACKS,
++                      media->item_id, 0, media->provider, playlist ? media->title : NULL, 1, media);
++    } else ui_toast("No original files on the music share for this item");
++}
++
++static void download_item(lv_event_t *event)
++{
++    (void)event;
++    start_download(&item, item_source == PLAYLISTS);
++}
++
++static void remove_confirmed(void)
++{
++    FILE *paths=ma_download_read_plan(remove_plan);
++    if (paths) ma_download_remove(paths);
++    else ui_toast("The offline file list is unavailable");
++}
++
++static void remove_download(lv_event_t *event)
++{
++    (void)event;
++    plan_key(&item,remove_plan,sizeof remove_plan);
++    fileops_confirm("Remove download", "Remove the downloaded tracks from this card?", "Remove", remove_confirmed);
++}
++
++static void playing_click(lv_event_t *event)
++{
++    (void)event;
++    if (browse_resume) screen_show(SCR_NOWPLAYING);
++}
++
++int ma_browser_playing_swipe(int x, int dx, int dy, unsigned elapsed, int threshold, int mirrored)
++{
++    int inward = mirrored ? dx : -dx;
++    int edge = mirrored ? x < 64 : x > 296;
++    if (screen_current() != SCR_MA_BROWSER || !browse_resume || !edge ||
++        inward < threshold || inward <= 2 * abs(dy) || elapsed >= 700)
++        return 0;
++    playing_click(NULL);
++    return 1;
++}
++
++static void download_all(lv_event_t *event)
++{
++    (void)event;
++    ma_download_start(MA_MUSIC_ROOT, NULL, NULL, 0);
++}
++
++static void download_login(lv_event_t *event)
++{
++    (void)event;
++    ma_download_configure();
++}
++
++int ma_browser_can_download_current(void)
++{
++    return (ma_browser_remote_active() || ma_controls()) &&
++           (current_music_file[0] || download_collection.id[0]);
++}
++
++void ma_browser_download_current(void)
++{
++    char path[sizeof current_music_file + sizeof MA_MUSIC_ROOT];
++    if (mab_music_path(current_music_file, path, sizeof path)) {
++        FILE *paths = tmpfile();
++        if (!paths) { ui_toast("Could not prepare download"); return; }
++        if (fprintf(paths, "%s\n", path) < 0 || fflush(paths)) {
++            fclose(paths);
++            ui_toast("Could not prepare download");
++            return;
++        }
++        ma_download_start(NULL, paths, NULL, 0);
++    } else if (download_collection.id[0])
++        start_download(&download_collection, download_collection_is_playlist);
++}
++
++static lv_obj_t *label(const char *value, int y, int width, int muted)
++{
++    lv_obj_t *text = lv_label_create(root);
++    lv_obj_set_style_text_font(text, TF(UI_16), 0);
++    lv_obj_set_style_text_color(text, muted ? theme_ma_chrome(MA_CHROME_TEAL) : TC(TEXT_PRIMARY), 0);
++    lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_CENTER, 0);
++    lv_label_set_long_mode(text, LV_LABEL_LONG_DOT);
++    lv_obj_set_width(text, width);
++    lv_obj_align(text, LV_ALIGN_TOP_MID, 0, y);
++    lv_label_set_text(text, value);
++    kit_keep(text);
++    return text;
++}
++
++static lv_obj_t *button_in(lv_obj_t *parent, const char *text, int x, int y, int w,
++                          lv_event_cb_t click, intptr_t value)
++{
++    lv_obj_t *box = lv_button_create(parent);
++    lv_obj_remove_style_all(box);
++    lv_obj_set_pos(box, x, y);
++    lv_obj_set_size(box, w, 40);
++    lv_obj_set_style_bg_opa(box, LV_OPA_TRANSP, 0);
++    lv_obj_set_style_bg_color(box, theme_ma_chrome(MA_CHROME_SURFACE), 0);
++    lv_obj_set_style_radius(box, 1, 0);
++    lv_obj_set_style_border_width(box, 1, 0);
++    lv_obj_set_style_border_color(box, theme_ma_chrome(MA_CHROME_AMBER), 0);
++    lv_obj_set_style_border_opa(box, LV_OPA_40, 0);
++    lv_obj_set_style_border_side(box, LV_BORDER_SIDE_BOTTOM, 0);
++    lv_obj_set_style_bg_color(box, theme_ma_chrome(MA_CHROME_AMBER), LV_STATE_PRESSED);
++    lv_obj_set_style_bg_opa(box, LV_OPA_30, LV_STATE_PRESSED);
++    lv_obj_add_event_cb(box, click, LV_EVENT_CLICKED, (void *)value);
++    lv_obj_t *name = lv_label_create(box);
++    lv_obj_set_style_text_font(name, TF(USER_16), 0);
++    lv_obj_set_style_text_color(name, TC(TEXT_PRIMARY), 0);
++    lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
++    lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
++    lv_obj_set_width(name, w - 12);
++    lv_label_set_text(name, text);
++    lv_obj_center(name);
++    kit_keep(box);
++    kit_keep(name);
++    return name;
++}
++
++static lv_obj_t *button(const char *text, int x, int y, int w, lv_event_cb_t click, intptr_t value)
++{
++    return button_in(root, text, x, y, w, click, value);
++}
++
++static void row(const char *text, int y, int width, lv_event_cb_t click, intptr_t data)
++{
++    button(text, (360 - width) / 2, y, width, click, data);
++}
++
++static void add_list_row(int index)
++{
++    mab_item_t record = {0};
++    catalog_item((unsigned)index, &record);
++    lv_obj_t *text = button_in(list, record.title, 0, 0, 260, choose, index);
++    lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_LEFT, 0);
++    int album = view == ALBUMS || view == ARTIST_ALBUMS;
++    int text_x = album ? 45 : 7;
++    lv_obj_set_width(text, 253-text_x);
++    lv_obj_align(text, LV_ALIGN_LEFT_MID, text_x, 0);
++    lv_obj_t *box = lv_obj_get_parent(text);
++    if (album) thumb_row(box, record.image_id, index);
++    if (record.subtitle[0]) {
++        lv_obj_align(text, LV_ALIGN_TOP_LEFT, text_x, 1);
++        lv_obj_t *subtitle = lv_label_create(box);
++        lv_obj_set_style_text_font(subtitle, TF(USER_14), 0);
++        lv_obj_set_style_text_color(subtitle, TC(TEXT_SECONDARY), 0);
++        lv_label_set_long_mode(subtitle, LV_LABEL_LONG_DOT);
++        lv_obj_set_width(subtitle, 250-text_x);
++        lv_label_set_text(subtitle, record.subtitle);
++        lv_obj_align(subtitle, LV_ALIGN_BOTTOM_LEFT, text_x, -2);
++        kit_keep(subtitle);
++    }
++    lv_obj_set_style_border_side(box, LV_BORDER_SIDE_BOTTOM, 0);
++    lv_obj_set_style_bg_opa(box, LV_OPA_TRANSP, 0);
++    int downloaded=0;
++    if(view==TRACKS || view==SONGS) downloaded=ma_download_track_present(record.folder);
++    else if(is_collection(view)){
++        char key[680];plan_key(&record,key,sizeof key);
++        ma_offline_state_t state=ma_download_collection_state(key);
++        downloaded=state.total>0 && state.present==state.total;
++    }
++    if(downloaded){
++        lv_obj_set_width(text,233-text_x);
++        lv_obj_t *check=lv_label_create(box);
++        lv_obj_set_style_text_font(check,TF(UI_16),0);
++        lv_obj_set_style_text_color(check,TC(STATUS_SUCCESS),0);
++        lv_label_set_text(check,LV_SYMBOL_OK);
++        lv_obj_align(check,LV_ALIGN_RIGHT_MID,-7,0);
++        kit_keep(check);
++    }
++}
++
++static void catalog_rule(void)
++{
++    static const lv_point_precise_t trace[] = {
++        {0, 8}, {21, 8}, {29, 0}, {175, 0}, {183, 8}, {204, 8}
++    };
++    lv_obj_t *line = lv_line_create(root);
++    lv_line_set_points(line, trace, sizeof trace / sizeof trace[0]);
++    lv_obj_align(line, LV_ALIGN_TOP_MID, 0, 48);
++    lv_obj_set_style_line_width(line, 1, 0);
++    lv_obj_set_style_line_color(line, theme_ma_chrome(MA_CHROME_TEAL), 0);
++    lv_obj_set_style_line_opa(line, LV_OPA_60, 0);
++    lv_obj_remove_flag(line, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
++    kit_keep(line);
++}
++
++static void draw(void)
++{
++    list = NULL;
++    vlist_end(&rows);
++    lv_obj_clean(root);
++    backdrop_image = NULL;
++    lv_obj_set_style_bg_color(root, theme_ma_chrome(MA_CHROME_CANVAS), 0);
++    lv_obj_set_style_bg_opa(root, LV_OPA_COVER, 0);
++    if (view_art()[0]) {
++        backdrop_image = lv_image_create(root);
++        lv_obj_remove_flag(backdrop_image, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
++        lv_obj_set_style_opa(backdrop_image, LV_OPA_40, 0);
++        kit_keep(backdrop_image);
++        backdrop_refresh();
++    }
++    lv_obj_t *title = ui_header_cb(root, titles[view], NULL);
++    if (title) lv_obj_set_style_text_color(title, theme_ma_chrome(MA_CHROME_AMBER), 0);
++    catalog_rule();
++    status_text = label(ma_download_active()?ma_download_status():message, 57, 250, 1);
++
++    lv_obj_add_flag(status_text, LV_OBJ_FLAG_CLICKABLE);
++    lv_obj_add_event_cb(status_text, retry, LV_EVENT_CLICKED, NULL);
++    switch (view) {
++    case HOME: {
++        char output[190];
++        snprintf(output, sizeof output, "Output: %s", player.id[0] ? player.title : "Select");
++        row(output, 76, 218, open_subpage, OUTPUT);
++        button("Albums", 52, 124, 123, open_subpage, ALBUMS);
++        button("Artists", 185, 124, 123, open_subpage, ARTISTS);
++        button("Playlists", 52, 169, 123, open_subpage, PLAYLISTS);
++        button("Radio", 185, 169, 123, open_subpage, RADIO);
++        button("Search", 52, 214, 123, open_subpage, SEARCH);
++        button("Queue", 185, 214, 123, open_subpage, QUEUE);
++        row("Setup", 260, 100, open_subpage, SETUP);
++        break;
++    }
++    case SETUP:
++        row(server[0] ? server : "Set server", 84, 220, server_click, 0);
++        row("Import token from SD", 128, 230, import_token, 0);
++        row("File login", 172, 208, download_login, 0);
++        row("Copy whole music folder", 216, 238, download_all, 0);
++        break;
++    case ITEM: {
++        int collection = is_collection(item_source);
++        label(item.title, 98, 244, 0);
++        label(item.subtitle[0] ? item.subtitle : player.title, 125, 244, 1);
++        if (collection) {
++            button("Play now", 58, 157, 117, action, MAB_PLAY);
++            char key[680];plan_key(&item,key,sizeof key);
++            ma_offline_state_t state=ma_download_collection_state(key);
++            int complete=state.total && state.total==state.present;
++            lv_obj_t *download=button(complete?"Remove":state.present?"Get missing":"Download",
++                                      185,157,117,complete?remove_download:download_item,0);
++            lv_obj_set_style_text_color(download,theme_ma_chrome(MA_CHROME_TEAL),0);
++            button("Tracks",58,207,117,open_subpage,TRACKS);
++            button("Queue +",185,207,117,action,MAB_ADD);
++            if(complete){
++                lv_obj_t *check=label(LV_SYMBOL_OK " Downloaded",252,216,1);
++                lv_obj_set_style_text_color(check,TC(STATUS_SUCCESS),0);
++                if(!state.artwork)row("Get artwork",271,126,download_item,0);
++            }else if(state.present){
++                button("Remove",55,252,112,remove_download,0);
++                char status[48];snprintf(status,sizeof status,"%u/%u on card",state.present,state.total);
++                lv_obj_t *count_text=label(status,263,120,1);
++                lv_obj_align(count_text,LV_ALIGN_TOP_MID,67,263);
++            }
++        } else {
++            row("Play now", 157, 194, action, MAB_PLAY);
++            row("Add to queue", 207, 194, action, MAB_ADD);
++        }
++        break;
++    }
++    case SEARCH:
++        row(search[0] ? search : "Enter search", 81, 242, search_click, 0);
++        if (search[0]) {
++            button("Tracks", 42, 132, 135, open_subpage, SONGS);
++            button("Albums", 183, 132, 135, open_subpage, ALBUMS);
++            button("Artists", 42, 180, 135, open_subpage, ARTISTS);
++            button("Playlists", 183, 180, 135, open_subpage, PLAYLISTS);
++            row("Radio", 228, 192, open_subpage, RADIO);
++        }
++        break;
++    default: {
++        if (view >= ALBUMS && view <= SONGS)
++            row(search[0] ? search : "Filter", 79, 208, search_click, 0);
++        if (view == TRACKS) label(item.title, 87, 230, 1);
++        if (view == ARTIST_ALBUMS) label(artist.title, 87, 230, 1);
++        list = lv_obj_create(root);
++        lv_obj_remove_style_all(list);
++        lv_obj_set_pos(list, 45, 121);
++        lv_obj_set_size(list, 270, 174);
++        lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
++        lv_obj_set_scroll_dir(list, LV_DIR_VER);
++        lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_AUTO);
++        lv_obj_set_style_bg_color(list, TC(TEXT_SECONDARY), LV_PART_SCROLLBAR);
++        lv_obj_set_style_bg_opa(list, LV_OPA_50, LV_PART_SCROLLBAR);
++        lv_obj_set_style_width(list, 2, LV_PART_SCROLLBAR);
++        lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
++        lv_obj_set_style_pad_row(list, 3, 0);
++        kit_keep(list);
++        vlist_begin(&rows, list, (int)count, 40, 3, 0, 174, add_list_row);
++        break;
++    }
++    }
++    if(browse_resume)row("Now playing",316,126,playing_click,0);
++}
++
++void ma_browser_create(lv_obj_t *parent)
++{
++    root = parent;
++    lv_timer_create(tick, 180, NULL);
++}
++
++int ma_browser_can_resume(void)
++{
++    return browse_resume;
++}
++
++void ma_browser_resume(void)
++{
++    if (browse_resume && screen_current() != SCR_MA_BROWSER) {
++        int y=list?lv_obj_get_scroll_y(list):0;
++        screen_show(SCR_MA_BROWSER);
++        if(screen_current()==SCR_MA_BROWSER){
++            draw();
++            if(list && y>0)lv_obj_scroll_to_y(list,y,LV_ANIM_OFF);
++        }
++    }
++}
++
++int ma_browser_shortcut(void)
++{
++    if (kbinput_active() || discshelf_navigation_locked()) return 0;
++    if (screen_current() == SCR_MA_BROWSER) screen_show(SCR_NOWPLAYING);
++    else ma_browser_open();
++    return 1;
++}
++
++void ma_browser_open(void)
++{
++    if (screen_current() == SCR_MA_BROWSER) return;
++    if (browse_resume) { ma_browser_resume(); return; }
++    const char *saved = cfg_get_str("ma_browser_host", "");
++    snprintf(server, sizeof server, "%s", saved);
++    if (!mab_valid_server(server)) {
++        snprintf(server, sizeof server, "%s", cfg_get_str("ma_server", ""));
++        char *port = strchr(server, ':');
++        if (port) *port = 0;
++        if (!mab_valid_server(server)) server[0] = 0;
++    }
++    explicit_bzero(token, sizeof token);
++    read_token(TOKEN_PATH, token, server);
++    screen_show(SCR_MA_BROWSER);
++    if (screen_current() == SCR_MA_BROWSER)
++        destination(server[0] && token[0] ? HOME : SETUP);
++}
++
++int ma_browser_back(void)
++{
++    if (view == HOME) return 0;
++    if (view == ITEM) {
++        destination_at(item_source, item_offset);
++    } else if (view == TRACKS) destination(ITEM);
++    else if (view == ARTIST_ALBUMS) destination_at(ARTISTS, artist_offset);
++    else if (search_mode && view >= ALBUMS && view <= SONGS) destination(SEARCH);
++    else destination(HOME);
++    return 1;
++}
+diff --git a/ui/ma_browser_api.c b/ui/ma_browser_api.c
+new file mode 100644
+index 0000000..7a697df
+--- /dev/null
++++ b/ui/ma_browser_api.c
+@@ -0,0 +1,535 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "ma_browser_api.h"
++#include "ma_download.h"
++#define JSMN_STATIC
++#include "jsmn.h"
++#include <arpa/inet.h>
++#include <ctype.h>
++#include <errno.h>
++#include <poll.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
++#include <sys/socket.h>
++#include <time.h>
++#include <unistd.h>
++
++#define RESPONSE_MAX (768 * 1024)
++#define HEADER_MAX 8192
++
++static int server_address(const char *server, struct sockaddr_in *address)
++{
++    char host[16];
++    const char *colon = strchr(server, ':');
++    size_t length = colon ? (size_t)(colon - server) : strlen(server);
++    if (!length || length >= sizeof host) return 0;
++    memcpy(host, server, length);
++    host[length] = 0;
++    *address = (struct sockaddr_in){.sin_family = AF_INET};
++    if (inet_pton(AF_INET, host, &address->sin_addr) != 1) return 0;
++    unsigned ip = ntohl(address->sin_addr.s_addr);
++    if ((ip >> 24) != 10 && (ip >> 24) != 127 && (ip >> 20) != 0xac1 &&
++        (ip >> 16) != 0xc0a8 && (ip >> 22) != 0x191) return 0;
++    unsigned long port = 8095;
++    if (colon) {
++        const char *digits = colon + 1;
++        size_t n = strspn(digits, "0123456789");
++        if (!n || n > 5 || digits[n]) return 0;
++        port = strtoul(digits, NULL, 10);
++    }
++    if (!port || port > 65535) return 0;
++    address->sin_port = htons(port);
++    return 1;
++}
++
++int mab_valid_server(const char *server)
++{
++    struct sockaddr_in address;
++    return server_address(server, &address);
++}
++
++int mab_valid_token(const char *token)
++{
++    size_t n = strnlen(token, MAB_TOKEN_SIZE);
++    if (!n || n == MAB_TOKEN_SIZE) return 0;
++    for (size_t i = 0; i < n; i++) {
++        unsigned char ch = (unsigned char)token[i];
++        if (ch <= ' ' || ch > '~') return 0;
++    }
++    return 1;
++}
++
++static long long monotonic_ms(void)
++{
++    struct timespec time;
++    clock_gettime(CLOCK_MONOTONIC, &time);
++    return (long long)time.tv_sec * 1000 + time.tv_nsec / 1000000;
++}
++
++static int wait_socket(int fd, short events, long long deadline)
++{
++    struct pollfd p = {.fd = fd, .events = events};
++    long long left;
++    while ((left = deadline - monotonic_ms()) > 0) {
++        int rc = poll(&p, 1, (int)left);
++        if (rc >= 0) return rc && !(p.revents & POLLNVAL);
++        if (errno != EINTR) break;
++    }
++    return 0;
++}
++
++static int send_request(int fd, const char *data, size_t length, long long deadline)
++{
++    while (length && wait_socket(fd, POLLOUT, deadline)) {
++        ssize_t n = send(fd, data, length, MSG_NOSIGNAL);
++        if (n < 0 && (errno == EAGAIN || errno == EINTR)) continue;
++        if (n <= 0) return 0;
++        data += n;
++        length -= (size_t)n;
++    }
++    return !length;
++}
++
++static int response_length(char *header, size_t *length)
++{
++    for (char *line = strstr(header, "\r\n"); line && line[2];) {
++        line += 2;
++        if (!strncasecmp(line, "Transfer-Encoding:", 18)) return 0;
++        if (!strncasecmp(line, "Content-Length:", 15)) {
++            if (*length != (size_t)-1) return 0;
++            char *end;
++            unsigned long value = strtoul(line + 15, &end, 10);
++            if (end == line + 15 || *end != '\r' || value > RESPONSE_MAX) return 0;
++            *length = value;
++        }
++        line = strstr(line, "\r\n");
++    }
++    return *length != (size_t)-1;
++}
++
++static char *http(const mab_request_t *request, const char *path, const char *json,
++                  size_t *body_size, mab_result_t *result)
++{
++    struct sockaddr_in address;
++    if (!server_address(request->server, &address) || !mab_valid_token(request->token)) {
++        strcpy(result->error, "Set server and import token");
++        return NULL;
++    }
++    char header[MAB_TOKEN_SIZE + 460];
++    int len = snprintf(header, sizeof header,
++                       "%s %s HTTP/1.0\r\nHost: %s\r\nConnection: close\r\n"
++                       "Content-Type: application/json\r\nAuthorization: Bearer %s\r\n"
++                       "Content-Length: %zu\r\n\r\n", json ? "POST" : "GET", path,
++                       request->server, request->token, json ? strlen(json) : (size_t)0);
++    if (len < 0 || (size_t)len >= sizeof header) return NULL;
++    char *data = malloc(RESPONSE_MAX + HEADER_MAX + 1);
++    int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
++    int status = 0, ok = 0;
++    if (fd < 0 || !data) goto done;
++    long long deadline = monotonic_ms() + (json ? 10000 : 3500);
++    int rc = connect(fd, (struct sockaddr *)&address, sizeof address);
++    if (rc && errno != EINPROGRESS) goto done;
++    if (rc) {
++        socklen_t size = sizeof rc;
++        if (!wait_socket(fd, POLLOUT, deadline) || getsockopt(fd, SOL_SOCKET, SO_ERROR, &rc, &size) || rc)
++            goto done;
++    }
++    if (!send_request(fd, header, (size_t)len, deadline) ||
++        (json && !send_request(fd, json, strlen(json), deadline))) goto done;
++    size_t used = 0, start = 0, length = (size_t)-1;
++    while (used < RESPONSE_MAX + HEADER_MAX && wait_socket(fd, POLLIN, deadline)) {
++        ssize_t n = recv(fd, data + used, RESPONSE_MAX + HEADER_MAX - used, 0);
++        if (n < 0 && (errno == EAGAIN || errno == EINTR)) continue;
++        if (n <= 0) break;
++        used += (size_t)n;
++        data[used] = 0;
++        if (!start) {
++            char *separator = strstr(data, "\r\n\r\n");
++            if (!separator) {
++                if (used >= HEADER_MAX) break;
++                continue;
++            }
++            start = (size_t)(separator - data) + 4;
++            if (start > HEADER_MAX || sscanf(data, "HTTP/%*d.%*d %d", &status) != 1 || status != 200)
++                break;
++            separator[2] = 0;
++            if (!response_length(data, &length)) break;
++        }
++        if (used - start >= length) {
++            memmove(data, data + start, length);
++            data[length] = 0;
++            if (body_size) *body_size = length;
++            ok = 1;
++            break;
++        }
++    }
++done:
++    if (fd >= 0) close(fd);
++    if (ok) return data;
++    free(data);
++    if (status == 401) strcpy(result->error, "Token rejected. Import a new one.");
++    else if (status == 403) strcpy(result->error, "Music Assistant denied this action");
++    else if (status >= 400) snprintf(result->error, sizeof result->error,
++                                     "Music Assistant error %d", status);
++    else if (status) strcpy(result->error, "Incomplete Music Assistant response");
++    else strcpy(result->error, "Cannot reach Music Assistant");
++    return NULL;
++}
++
++unsigned char *mab_image_fetch(const mab_request_t *request, const char *image_id, size_t *size)
++{
++    *size = 0;
++    size_t n = strlen(image_id);
++    if (!n || n >= 160 || strspn(image_id,
++        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != n)
++        return NULL;
++    char path[200];
++    snprintf(path, sizeof path, "/imageproxy/%s?size=256", image_id);
++    mab_result_t result = {0};
++    return (unsigned char *)http(request, path, NULL, size, &result);
++}
++
++/* Quote arguments for JSON without putting credentials in a subprocess. */
++static void quote(const char *src, char *out)
++{
++    const char *hex = "0123456789abcdef";
++    while (*src) {
++        unsigned char c = *src++;
++        if (c < 32) {
++            memcpy(out, "\\u00", 4);
++            out += 4;
++            *out++ = hex[c >> 4]; *out++ = hex[c & 15];
++        } else {
++            if (c == '"' || c == '\\') *out++ = '\\';
++            *out++ = c;
++        }
++    }
++    *out = 0;
++}
++
++typedef struct {
++    const char *text;
++    jsmntok_t *tokens;
++    int count;
++} doc_t;
++
++static int next(doc_t *doc, int i)
++{
++    int end = doc->tokens[i++].end;
++    while (i < doc->count && doc->tokens[i].start < end) i++;
++    return i;
++}
++
++static int member(doc_t *doc, int i, const char *key)
++{
++    if (i < 0 || doc->tokens[i].type != JSMN_OBJECT) return -1;
++    int end = doc->tokens[i].end;
++    for (i++; i + 1 < doc->count && doc->tokens[i].start < end; i = next(doc, i + 1)) {
++        jsmntok_t *t = &doc->tokens[i];
++        if (t->type == JSMN_STRING && (size_t)(t->end - t->start) == strlen(key) &&
++            !memcmp(doc->text + t->start, key, strlen(key))) return i + 1;
++    }
++    return -1;
++}
++
++static unsigned hex4(const char *s)
++{
++    unsigned value = 0;
++    for (int i = 0; i < 4; i++)
++        value = value * 16 + (isdigit((unsigned char)s[i]) ? s[i] - '0' : tolower((unsigned char)s[i]) - 'a' + 10);
++    return value;
++}
++
++static int string_value(doc_t *doc, int i, char *out, size_t cap)
++{
++    size_t n = 0;
++    out[0] = 0;
++    if (i < 0 || doc->tokens[i].type != JSMN_STRING) return 0;
++    const char *s = doc->text + doc->tokens[i].start, *end = doc->text + doc->tokens[i].end;
++    while (s < end) {
++        unsigned c = (unsigned char)*s++;
++        char utf8[4];
++        size_t size = 1;
++        utf8[0] = (char)c;
++        if (c == '\\') {
++            c = (unsigned char)*s++;
++            if (c == 'u') {
++                c = hex4(s);
++                s += 4;
++                if (c >= 0xd800 && c <= 0xdbff && end - s >= 6 && s[0] == '\\' && s[1] == 'u') {
++                    unsigned low = hex4(s + 2);
++                    if (low >= 0xdc00 && low <= 0xdfff) {
++                        c = 0x10000 + ((c - 0xd800) << 10) + low - 0xdc00;
++                        s += 6;
++                    }
++                }
++                if (c >= 0xd800 && c <= 0xdfff) c = 0xfffd;
++                if (c >= 0x10000) {
++                    utf8[0] = (char)(0xf0 | (c >> 18));
++                    utf8[1] = (char)(0x80 | ((c >> 12) & 63));
++                    utf8[2] = (char)(0x80 | ((c >> 6) & 63));
++                    utf8[3] = (char)(0x80 | (c & 63));
++                    size = 4;
++                } else if (c >= 0x800) {
++                    utf8[0] = (char)(0xe0 | (c >> 12));
++                    utf8[1] = (char)(0x80 | ((c >> 6) & 63));
++                    utf8[2] = (char)(0x80 | (c & 63));
++                    size = 3;
++                } else if (c >= 0x80) {
++                    utf8[0] = (char)(0xc0 | (c >> 6));
++                    utf8[1] = (char)(0x80 | (c & 63));
++                    size = 2;
++                } else utf8[0] = c >= 32 ? (char)c : ' ';
++            } else utf8[0] = (c == '"' || c == '\\' || c == '/') ? (char)c : ' ';
++        } else if (c >= 0xc0) {
++            size = c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4;
++            if ((size_t)(end - s) < size - 1) break;
++            memcpy(utf8 + 1, s, size - 1);
++            s += size - 1;
++        }
++        if (n + size >= cap) {
++            out[n] = 0;
++            return 0;
++        }
++        memcpy(out + n, utf8, size);
++        n += size;
++    }
++    out[n] = 0;
++    return s == end && n > 0 && n + 1 <= cap;
++}
++
++static void file_mapping(doc_t *doc, int media, int folder, char *out, size_t cap)
++{
++    int mappings = member(doc, media, "provider_mappings");
++    if (mappings < 0 || doc->tokens[mappings].type != JSMN_ARRAY) return;
++    for (int i = mappings + 1; i < doc->count &&
++         doc->tokens[i].start < doc->tokens[mappings].end; i = next(doc, i)) {
++        char domain[40];
++        if (string_value(doc, member(doc, i, "provider_domain"), domain, sizeof domain) &&
++            !strcmp(domain, "filesystem_local") &&
++            string_value(doc, member(doc, i, folder ? "url" : "item_id"), out, cap)) return;
++    }
++}
++
++static void media_image(doc_t *doc, int media, char *out, size_t cap)
++{
++    int metadata = member(doc, media, "metadata");
++    int images = member(doc, metadata, "images");
++    if (images < 0 || doc->tokens[images].type != JSMN_ARRAY) return;
++    char fallback[160] = "";
++    for (int i = images + 1; i < doc->count &&
++         doc->tokens[i].start < doc->tokens[images].end; i = next(doc, i)) {
++        char id[160], type[24];
++        if (!string_value(doc, member(doc, i, "proxy_id"), id, sizeof id)) continue;
++        if (!fallback[0]) strcpy(fallback, id);
++        if (string_value(doc, member(doc, i, "type"), type, sizeof type) && !strcmp(type, "thumb")) {
++            snprintf(out, cap, "%s", id);
++            return;
++        }
++    }
++    if (fallback[0]) snprintf(out, cap, "%s", fallback);
++}
++
++static int parse_list(doc_t *doc, const mab_request_t *request, mab_result_t *result)
++{
++    if (doc->tokens[0].type != JSMN_ARRAY) return 0;
++    int players = request->operation == MAB_PLAYERS;
++    int local_pages = players || request->operation == MAB_ALBUM_TRACKS ||
++                      request->operation == MAB_PLAYLIST_TRACKS || request->operation == MAB_ARTIST_ALBUMS;
++    unsigned skipped = 0;
++    for (int i = 1; i < doc->count && doc->tokens[i].start < doc->tokens[0].end; i = next(doc, i)) {
++        mab_item_t item = {0};
++        string_value(doc, member(doc, i, "name"), item.title, sizeof item.title);
++        if (!item.title[0] && players)
++            string_value(doc, member(doc, i, "display_name"), item.title, sizeof item.title);
++        if (!item.title[0]) strcpy(item.title, "Untitled");
++        int id = member(doc, i, players ? "player_id" : "uri");
++        if (!string_value(doc, id, item.id, sizeof item.id)) item.id[0] = 0;
++        if (request->operation <= MAB_PLAYLISTS || request->operation == MAB_ARTISTS ||
++            request->operation == MAB_ARTIST_ALBUMS) {
++            if (!string_value(doc, member(doc, i, "item_id"), item.item_id, sizeof item.item_id))
++                item.item_id[0] = 0;
++            if (!string_value(doc, member(doc, i, "provider"), item.provider, sizeof item.provider))
++                item.provider[0] = 0;
++        }
++        int artists = member(doc, i, "artists");
++        if (artists >= 0 && doc->tokens[artists].type == JSMN_ARRAY && doc->tokens[artists].size)
++            string_value(doc, member(doc, artists + 1, "name"), item.subtitle, sizeof item.subtitle);
++        if (request->operation == MAB_ALBUMS || request->operation == MAB_ARTIST_ALBUMS)
++            file_mapping(doc, i, 1, item.folder, sizeof item.folder);
++        if (request->operation == MAB_SONGS || request->operation == MAB_ALBUM_TRACKS ||
++            request->operation == MAB_PLAYLIST_TRACKS)
++            file_mapping(doc, i, 0, item.folder, sizeof item.folder);
++        if (!players) media_image(doc, i, item.image_id, sizeof item.image_id);
++        if (players && item.id[0] && request->search[0] && !strcasecmp(item.title, request->search)) result->preferred = item;
++        if (local_pages && skipped++ < request->offset) continue;
++        if (result->count < MAB_PAGE_SIZE) result->items[result->count++] = item;
++        else result->more = 1;
++        if (result->more && !players) break;
++    }
++    return 1;
++}
++
++static double number_value(const doc_t *doc, int i)
++{
++    if (i < 0 || doc->tokens[i].type != JSMN_PRIMITIVE) return 0;
++    double n = strtod(doc->text + doc->tokens[i].start, NULL);
++    return n > 0 && n < 1e11 ? n : 0;
++}
++
++static long seconds_as_ms(double seconds)
++{
++    return seconds < 2147483.0 ? (long)(seconds * 1000) : 0;
++}
++
++int mab_music_path(const char *relative, char *out, size_t cap)
++{
++    if (!relative[0] || relative[0] == '/' || strchr(relative, '\\')) return 0;
++    for (const char *part = relative; *part;) {
++        size_t n = strcspn(part, "/");
++        if (!n || (n == 1 && part[0] == '.') || (n == 2 && !strncmp(part, "..", 2))) return 0;
++        for (size_t i = 0; i < n; i++)
++            if ((unsigned char)part[i] < 32 || part[i] == 127) return 0;
++        part += n;
++        if (*part && !*++part) return 0;
++    }
++    const char *prefix = MA_MUSIC_ROOT "/";
++    if (!strncmp(relative, MA_MUSIC_ROOT "/", sizeof MA_MUSIC_ROOT)) prefix = "";
++
++    int written = snprintf(out, cap, "%s%s", prefix, relative);
++    return written > 0 && (size_t)written < cap;
++}
++
++static int parse_download(doc_t *doc, mab_result_t *result, FILE *paths)
++{
++    int array = doc->tokens[0].type == JSMN_ARRAY;
++    if (!array && doc->tokens[0].type != JSMN_OBJECT) return 0;
++    for (int i = array ? 1 : 0; i < doc->count &&
++         (!array || doc->tokens[i].start < doc->tokens[0].end); i = next(doc, i)) {
++        char relative[512] = "", path[512 + sizeof MA_MUSIC_ROOT];
++        file_mapping(doc, i, 0, relative, sizeof relative);
++        if (!result->image_id[0]) media_image(doc, i, result->image_id, sizeof result->image_id);
++        if (!mab_music_path(relative, path, sizeof path)) {
++            result->more++;
++            continue;
++        }
++        if (fprintf(paths, "%s\n", path) < 0) return 0;
++        result->count++;
++    }
++    return !fflush(paths) && !fseek(paths, 0, SEEK_SET);
++}
++
++static int parse(const char *text, const mab_request_t *request, mab_result_t *result, FILE *paths)
++{
++    enum mab_operation operation = request->operation;
++    jsmn_parser parser;
++    jsmn_init(&parser);
++    int n = jsmn_parse(&parser, text, strlen(text), NULL, 0);
++    if (n <= 0 || n > 48000) return 0;
++    jsmntok_t *tokens = malloc((size_t)n * sizeof *tokens);
++    if (!tokens) return 0;
++    jsmn_init(&parser);
++    doc_t doc = {text, tokens, jsmn_parse(&parser, text, strlen(text), tokens, (unsigned)n)};
++    int ok = doc.count > 0 && next(&doc, 0) == doc.count;
++    if (ok && paths) {
++        ok = parse_download(&doc, result, paths);
++    } else if (ok && ((operation <= MAB_QUEUE && operation != MAB_NOW) ||
++               (operation >= MAB_ARTISTS && operation <= MAB_ARTIST_ALBUMS))) {
++        ok = parse_list(&doc, request, result);
++    } else if (ok && operation == MAB_NOW) {
++        ok = tokens[0].type == JSMN_OBJECT;
++        string_value(&doc, member(&doc, 0, "state"), result->state, sizeof result->state);
++        int current = member(&doc, 0, "current_item");
++        string_value(&doc, member(&doc, current, "name"), result->track, sizeof result->track);
++        int image = member(&doc, current, "image");
++        if (!string_value(&doc, member(&doc, image, "proxy_id"), result->image_id, sizeof result->image_id))
++            result->image_id[0] = 0;
++        result->elapsed_ms = seconds_as_ms(number_value(&doc, member(&doc, 0, "elapsed_time")));
++        result->elapsed_updated = number_value(&doc, member(&doc, 0, "elapsed_time_last_updated"));
++        result->duration_ms = seconds_as_ms(number_value(&doc, member(&doc, current, "duration")));
++        int media = member(&doc, current, "media_item");
++        file_mapping(&doc, media, 0, result->preferred.folder, sizeof result->preferred.folder);
++        int album = member(&doc, media, "album");
++        string_value(&doc, member(&doc, album, "name"), result->album, sizeof result->album);
++        int artists = member(&doc, media, "artists");
++        if (artists >= 0 && tokens[artists].size)
++            string_value(&doc, member(&doc, artists + 1, "name"), result->artist, sizeof result->artist);
++    } else if (ok && operation == MAB_PLAYER) {
++        int volume = member(&doc, 0, "volume_level");
++        if (volume >= 0 && tokens[volume].type == JSMN_PRIMITIVE &&
++            isdigit((unsigned char)text[tokens[volume].start]))
++            result->volume = (int)number_value(&doc, volume);
++    }
++    free(tokens);
++    return ok;
++}
++
++static void request_api(const mab_request_t *request, mab_result_t *result, FILE *paths)
++{
++    static const char *const commands[] = {
++        "music/albums/library_items", "music/playlists/library_items", "music/radios/library_items",
++        "music/albums/album_tracks", "music/playlists/playlist_tracks",
++        "players/all", "player_queues/get", "player_queues/items",
++        "player_queues/play_media", "player_queues/play_media", "player_queues/play_pause",
++        "player_queues/previous", "player_queues/next", "players/cmd/volume_up",
++        "players/cmd/volume_down", "player_queues/play_index", "music/artists/library_items",
++        "music/tracks/library_items", "music/artists/artist_albums", "player_queues/seek",
++        "players/cmd/volume_set", "players/get", "music/tracks/get"
++    };
++    memset(result, 0, sizeof *result);
++    result->volume = -1;
++    char player[6 * sizeof request->player], media[6 * sizeof request->media], search[6 * sizeof request->search];
++    char args[sizeof player + sizeof media + 128], json[sizeof args + 128];
++    enum mab_operation operation = request->operation;
++    if ((unsigned)operation >= sizeof commands / sizeof *commands) {
++        strcpy(result->error, "Invalid Music Assistant action");
++        return;
++    }
++    quote(request->player, player);
++    if (operation <= MAB_RADIO || operation == MAB_ARTISTS || operation == MAB_SONGS) {
++        quote(request->search, search);
++        snprintf(args, sizeof args, "{\"limit\":%d,\"offset\":%u,\"search\":\"%s\",\"order_by\":\"sort_name\"}",
++                 MAB_PAGE_SIZE + 1, request->offset, search);
++    } else if (operation == MAB_ALBUM_TRACKS || operation == MAB_PLAYLIST_TRACKS ||
++               operation == MAB_ARTIST_ALBUMS || operation == MAB_DOWNLOAD_TRACK) {
++        quote(request->provider, player);
++        quote(request->media, media);
++        snprintf(args, sizeof args, "{\"item_id\":\"%s\",\"provider_instance_id_or_domain\":\"%s\"}",
++                 media, player);
++    } else if (operation == MAB_PLAYERS) {
++        strcpy(args, "{\"return_unavailable\":false,\"return_disabled\":false}");
++    } else if (operation == MAB_QUEUE) {
++        snprintf(args, sizeof args, "{\"queue_id\":\"%s\",\"limit\":%d,\"offset\":%u}",
++                 player, MAB_PAGE_SIZE + 1, request->offset);
++    } else if (operation == MAB_PLAY || operation == MAB_ADD) {
++        quote(request->media, media);
++        snprintf(args, sizeof args, "{\"queue_id\":\"%s\",\"media\":\"%s\",\"option\":\"%s\"}",
++                 player, media, operation == MAB_PLAY ? "replace" : "add");
++    } else if (operation == MAB_VOLUME) {
++        snprintf(args, sizeof args, "{\"player_id\":\"%s\",\"volume_level\":%u}", player, request->offset > 100 ? 100 : request->offset);
++    } else if (operation == MAB_SEEK) {
++        snprintf(args, sizeof args, "{\"queue_id\":\"%s\",\"position\":%u}", player, request->offset);
++    } else if (operation == MAB_JUMP) {
++        snprintf(args, sizeof args, "{\"queue_id\":\"%s\",\"index\":%u}", player, request->offset);
++    } else {
++        const char *id_key = (operation == MAB_LOUDER || operation == MAB_QUIETER || operation == MAB_PLAYER) ? "player_id" : "queue_id";
++        snprintf(args, sizeof args, "{\"%s\":\"%s\"}", id_key, player);
++    }
++    snprintf(json, sizeof json, "{\"message_id\":\"disc\",\"command\":\"%s\",\"args\":%s}",
++             commands[operation], args);
++    char *body = http(request, "/api", json, NULL, result);
++    if (!body) return;
++    if (!parse(body, request, result, paths)) strcpy(result->error, "Unexpected Music Assistant response");
++    free(body);
++}
++
++void mab_request(const mab_request_t *request, mab_result_t *result)
++{
++    request_api(request, result, NULL);
++}
++
++void mab_download_paths(const mab_request_t *request, mab_result_t *result, FILE *paths)
++{
++    request_api(request, result, paths);
++}
+diff --git a/ui/ma_browser_api.h b/ui/ma_browser_api.h
+new file mode 100644
+index 0000000..c36851e
+--- /dev/null
++++ b/ui/ma_browser_api.h
+@@ -0,0 +1,47 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#ifndef DISKOS_MA_BROWSER_API_H
++#define DISKOS_MA_BROWSER_API_H
++
++#include <stddef.h>
++#include <stdio.h>
++
++#define MAB_TOKEN_SIZE 1024
++#define MAB_PAGE_SIZE 12
++
++enum mab_operation {
++    MAB_ALBUMS, MAB_PLAYLISTS, MAB_RADIO, MAB_ALBUM_TRACKS, MAB_PLAYLIST_TRACKS,
++    MAB_PLAYERS, MAB_NOW, MAB_QUEUE,
++    MAB_PLAY, MAB_ADD, MAB_TOGGLE, MAB_PREVIOUS, MAB_NEXT, MAB_LOUDER, MAB_QUIETER,
++    MAB_JUMP, MAB_ARTISTS, MAB_SONGS, MAB_ARTIST_ALBUMS, MAB_SEEK, MAB_VOLUME, MAB_PLAYER, MAB_DOWNLOAD_TRACK
++};
++
++typedef struct {
++    char server[32], token[MAB_TOKEN_SIZE];
++    enum mab_operation operation;
++    char player[160], media[512], search[256], provider[160];
++    unsigned offset;
++} mab_request_t;
++
++typedef struct {
++    char title[160], id[512], item_id[160], provider[160], subtitle[96], folder[512], image_id[160];
++} mab_item_t;
++
++typedef struct {
++    mab_item_t items[MAB_PAGE_SIZE];
++    mab_item_t preferred;
++    unsigned count;
++    int more;
++    char error[96], state[24], track[160], artist[160], album[160], image_id[160];
++    long duration_ms, elapsed_ms;
++    double elapsed_updated;
++    int volume;
++} mab_result_t;
++
++int mab_valid_server(const char *server);
++int mab_valid_token(const char *token);
++void mab_request(const mab_request_t *request, mab_result_t *result);
++void mab_download_paths(const mab_request_t *request, mab_result_t *result, FILE *paths);
++int mab_music_path(const char *relative, char *out, size_t cap);
++unsigned char *mab_image_fetch(const mab_request_t *request, const char *image_id, size_t *size);
++
++#endif
+diff --git a/ui/ma_download.c b/ui/ma_download.c
+new file mode 100644
+index 0000000..6392411
+--- /dev/null
++++ b/ui/ma_download.c
+@@ -0,0 +1,461 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "ma_download.h"
++#include "ma_browser_api.h"
++#include "md5.h"
++#include "discshelf/shelf.h"
++#include "musicdb.h"
++#include "screens.h"
++#include "sdio.h"
++#include <errno.h>
++#include <fcntl.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#define MA_FILE_CONFIG "/usr/data/ma-download/profile"
++#define SHELF_FILE_CONFIG "/usr/data/apps/disc-shelf/shelf.conf"
++
++static FILE *job_paths, *job_cover;
++static char job_folder[1024], job_playlist[160], import_dir[1024], status[256];
++static int omitted_tracks, removing;
++static char local_destination[1024];
++static unsigned progress_serial;
++static uint32_t progress_start;
++static enum { IDLE, LOGIN, CONNECTING, COPYING, CLOSING } phase;
++static ds_settings_t login;
++
++static void say(const char *value, int popup)
++{
++    snprintf(status, sizeof status, "%s", value);
++    if (popup) ui_toast(status);
++}
++
++static void clear_job(void)
++{
++    if (job_paths) fclose(job_paths);
++    if (job_cover) fclose(job_cover);
++    job_paths = job_cover = NULL;
++    job_folder[0] = job_playlist[0] = 0;
++    omitted_tracks = removing = 0;
++    progress_serial = progress_start = 0;
++    phase = IDLE;
++}
++
++static int profile_configured(const ds_profile_t *profile)
++{
++    return profile->server[0] && profile->share[0];
++}
++
++static void load_profile(void)
++{
++    if (!ds_settings_load(MA_FILE_CONFIG, &login) &&
++        !ds_settings_load(SHELF_FILE_CONFIG, &login))
++        ds_secret_clear(&login, sizeof login);
++    login.source = DS_SMB;
++    ds_profile_t *profile = &login.profile[DS_SMB];
++    if (!profile->dest[0]) strcpy(profile->dest, "/tmp/sdcard/SMB");
++}
++
++static void connect_job(void)
++{
++    if (!job_folder[0] && !job_paths) { phase = IDLE; say("File login saved", 1); return; }
++    if (ds_context || !sd_io_allowed() || !(removing ? ds_backend_start_local(MA_FILE_CONFIG) : ds_backend_start(MA_FILE_CONFIG))) {
++        clear_job();
++        say("Insert the microSD or finish the other transfer", 1);
++        return;
++    }
++    phase = CONNECTING;
++    say(removing ? "Preparing removal" : "Connecting to file share", 0);
++}
++
++static int save_profile(void)
++{
++    char error[128];
++    if (mkdir("/usr/data/ma-download", 0700) && errno != EEXIST) {
++        say("Could not save file login", 1);
++        return 0;
++    }
++    if (!ds_settings_save(MA_FILE_CONFIG, &login, error, sizeof error)) {
++        say(error, 1);
++        return 0;
++    }
++    local_destination[0] = 0;
++    return 1;
++}
++
++static void password_done(const char *value)
++{
++    if (value && value[0]) {
++        ds_profile_t *profile = &login.profile[DS_SMB];
++        snprintf(profile->password, sizeof profile->password, "%s", value);
++        profile->remember = 1;
++        if (save_profile()) connect_job();
++        else clear_job();
++    } else {
++        clear_job();
++        say("Download cancelled", 0);
++    }
++    ds_secret_clear(&login, sizeof login);
++}
++
++static void username_done(const char *value)
++{
++    if (!value || !value[0]) {
++        ds_secret_clear(&login, sizeof login);
++        clear_job();
++        say("Download cancelled", 0);
++        return;
++    }
++    snprintf(login.profile[DS_SMB].user, sizeof login.profile[DS_SMB].user, "%s", value);
++    kbinput_open_password("Save SMB password", "", password_done);
++}
++
++static void prompt_user(void)
++{
++    kbinput_open("SMB username", login.profile[DS_SMB].user, username_done);
++}
++
++static void share_done(const char *value)
++{
++    if (!value || !value[0] || strlen(value) >= sizeof login.profile[DS_SMB].share ||
++        strpbrk(value, "/\\") || !strcmp(value, ".") || !strcmp(value, "..")) {
++        ds_secret_clear(&login, sizeof login);
++        clear_job();
++        say(value ? "Enter an SMB share name" : "Download cancelled", !!value);
++        return;
++    }
++    snprintf(login.profile[DS_SMB].share, sizeof login.profile[DS_SMB].share, "%s", value);
++    prompt_user();
++}
++
++static void host_done(const char *value)
++{
++    if (!value || !mab_valid_server(value)) {
++        ds_secret_clear(&login, sizeof login);
++        clear_job();
++        say(value ? "Enter a private SMB IPv4 address" : "Download cancelled", !!value);
++        return;
++    }
++    snprintf(login.profile[DS_SMB].server, sizeof login.profile[DS_SMB].server, "%s", value);
++    kbinput_open("SMB share name", login.profile[DS_SMB].share, share_done);
++}
++
++static void prompt(int edit_source)
++{
++    phase = LOGIN;
++    say("Sign in to the music file share", 0);
++    if (edit_source || !profile_configured(&login.profile[DS_SMB]))
++        kbinput_open("SMB server IP", login.profile[DS_SMB].server, host_done);
++    else prompt_user();
++}
++
++void ma_download_configure(void)
++{
++    if (phase != IDLE || kbinput_active()) return;
++    load_profile();
++    prompt(1);
++}
++
++static void start_job(const char *folder, FILE *paths, const char *playlist, int omitted, int remove, FILE *cover)
++{
++    if (phase != IDLE || import_dir[0] || ds_context || kbinput_active()) {
++        if (paths) fclose(paths);
++        if (cover) fclose(cover);
++        say("A download or library scan is in progress", 1);
++        return;
++    }
++    if ((!folder || !*folder) && !paths) {
++        say("No original files on your server for this item", 1);
++        return;
++    }
++    if (!sd_io_allowed()) {
++        if (paths) fclose(paths);
++        if (cover) fclose(cover);
++        say("Insert the microSD to download", 1);
++        return;
++    }
++    job_paths = paths;
++    job_cover = cover;
++    snprintf(job_folder, sizeof job_folder, "%s", folder ? folder : "");
++    snprintf(job_playlist, sizeof job_playlist, "%s", playlist ? playlist : "");
++    omitted_tracks = omitted;
++    removing = remove;
++    load_profile();
++    ds_profile_t *profile = &login.profile[DS_SMB];
++    if (!profile_configured(profile) || !profile->user[0] || !profile->password[0]) {
++        prompt(0);
++        return;
++    }
++    if (!access(MA_FILE_CONFIG, R_OK) || save_profile()) connect_job();
++    else clear_job();
++    ds_secret_clear(&login, sizeof login);
++}
++
++void ma_download_start(const char *folder, FILE *paths, const char *playlist, int omitted)
++{
++    start_job(folder, paths, playlist, omitted, 0, NULL);
++}
++
++void ma_download_start_album(FILE *paths, FILE *cover, int omitted)
++{
++    start_job(NULL, paths, NULL, omitted, 0, cover);
++}
++
++void ma_download_remove(FILE *paths)
++{
++    if (paths) start_job(NULL, paths, NULL, 0, 1, NULL);
++}
++
++static const char *local_root(void)
++{
++    if (!local_destination[0]) {
++        ds_settings_t profile;
++        const char *path = "/tmp/sdcard/SMB";
++        if ((ds_settings_load(MA_FILE_CONFIG, &profile) ||
++             ds_settings_load(SHELF_FILE_CONFIG, &profile)) &&
++            profile_configured(&profile.profile[DS_SMB]) &&
++            !strncmp(profile.profile[DS_SMB].dest, "/tmp/sdcard/", 12) &&
++            !strstr(profile.profile[DS_SMB].dest, ".."))
++            path = profile.profile[DS_SMB].dest;
++        snprintf(local_destination, sizeof local_destination, "%s", path);
++        ds_secret_clear(&profile, sizeof profile);
++    }
++    return local_destination;
++}
++
++static int regular(const char *path)
++{
++    struct stat st;
++    return !lstat(path, &st) && S_ISREG(st.st_mode) && st.st_size > 0;
++}
++
++static int on_card(const char *relative, int *artwork)
++{
++    char path[1024], full[2048];
++    if (!mab_music_path(relative, path, sizeof path)) return 0;
++    if (snprintf(full, sizeof full, "%s/%s", local_root(), path) >= (int)sizeof full ||
++        !regular(full)) return 0;
++    if (artwork && !*artwork) {
++        char *leaf = strrchr(full, '/');
++        size_t remaining = sizeof full - (size_t)(leaf - full) - 1;
++        const char *const names[] = {"cover.jpg","folder.jpg","cover.jpeg","folder.jpeg",
++                                     "cover.png","folder.png","Cover.jpg","Folder.jpg",
++                                     "AlbumArt.jpg","albumart.jpg","cover.bmp","folder.bmp"};
++        for (unsigned i=0;i<sizeof names/sizeof names[0];i++) {
++            if (snprintf(leaf+1,remaining,"%s",names[i]) < (int)remaining && regular(full)) {
++                *artwork = 1;
++                break;
++            }
++        }
++    }
++    return 1;
++}
++
++int ma_download_track_present(const char *relative)
++{
++    if (!relative[0] || !sd_io_begin()) return 0;
++    int present = on_card(relative, NULL);
++    sd_io_end();
++    return present;
++}
++
++static int plan_directory(int create)
++{
++    int sd = open("/tmp/sdcard", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++    if (sd < 0) return -1;
++    if (create && mkdirat(sd, ".ma-offline", 0700) && errno != EEXIST) {
++        close(sd);
++        return -1;
++    }
++    int dir = openat(sd, ".ma-offline", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
++    close(sd);
++    return dir;
++}
++
++static FILE *open_plan(int dir, const char *key)
++{
++    char name[33];
++    md5_hex(key, strlen(key), name);
++    int fd = openat(dir, name, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
++    if (fd < 0) return NULL;
++    struct stat st;
++    FILE *file = NULL;
++    if (!fstat(fd,&st) && S_ISREG(st.st_mode) && st.st_size <= 2*1024*1024)
++        file = fdopen(fd,"r");
++    if (!file) close(fd);
++    return file;
++}
++
++FILE *ma_download_read_plan(const char *key)
++{
++    if (!key[0] || !sd_io_begin()) return NULL;
++    int dir = plan_directory(0);
++    FILE *plan = dir < 0 ? NULL : open_plan(dir,key);
++    FILE *copy = plan ? tmpfile() : NULL;
++    if (copy) {
++        char buffer[4096];
++        size_t n;
++        int ok = 1;
++        while ((n=fread(buffer,1,sizeof buffer,plan)) > 0)
++            if (fwrite(buffer,1,n,copy)!=n) { ok=0; break; }
++        if (!ok || ferror(plan) || fflush(copy) || fseek(copy,0,SEEK_SET)) {
++            fclose(copy);
++            copy=NULL;
++        }
++    }
++    if (plan) fclose(plan);
++    if (dir>=0) close(dir);
++    sd_io_end();
++    return copy;
++}
++
++void ma_download_write_plan(const char *key, FILE *paths)
++{
++    if (!key[0] || fseek(paths,0,SEEK_SET) || !sd_io_begin()) return;
++    int dir=plan_directory(1);
++    if (dir>=0) {
++        char name[33], temp[64], path[1024];
++        md5_hex(key,strlen(key),name);
++        snprintf(temp,sizeof temp,".%s.pending",name);
++        int fd=openat(dir,temp,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0600);
++        if (fd>=0) {
++            FILE *out=fdopen(fd,"w");
++            int ok=out!=NULL;
++            while (ok && fgets(path,sizeof path,paths)) ok=fputs(path,out)>=0;
++            if (out) {
++                ok=ok&&!ferror(paths)&&!fflush(out)&&!fsync(fd);
++                if (fclose(out)) ok=0;
++            } else close(fd);
++            if (ok && !renameat(dir,temp,dir,name)) fsync(dir);
++            unlinkat(dir,temp,0);
++        }
++        close(dir);
++    }
++    sd_io_end();
++    fseek(paths,0,SEEK_SET);
++}
++
++ma_offline_state_t ma_download_collection_state(const char *key)
++{
++    ma_offline_state_t state={0};
++    if (!key[0] || !sd_io_begin()) return state;
++    int dir=plan_directory(0);
++    FILE *plan=dir<0?NULL:open_plan(dir,key);
++    if (plan) {
++        char path[1024];
++        while (fgets(path,sizeof path,plan)) {
++            size_t n=strlen(path);
++            if (!n || path[n-1]!='\n') { state=(ma_offline_state_t){0}; break; }
++            path[n-1]=0;
++            state.total++;
++            state.present+=on_card(path,&state.artwork);
++        }
++        fclose(plan);
++    }
++    if (dir>=0) close(dir);
++    sd_io_end();
++    return state;
++}
++
++int ma_download_active(void)
++{
++    return phase >= CONNECTING;
++}
++
++const char *ma_download_status(void)
++{
++    return status;
++}
++
++void ma_download_tick(void)
++{
++    if (!ma_download_active() || !ds_context) return;
++    if (phase == CLOSING || atomic_load(&ds_stopping)) {
++        if (ds_backend_collect()) clear_job();
++        return;
++    }
++    if (!sd_io_allowed()) {
++        ds_backend_stop();
++        phase = CLOSING;
++        say("Download stopped. Completed files were kept.", 1);
++        return;
++    }
++    int completed = 0, saved = 0, kept = 0, playlist_ready = 0, removed = 0, artwork = 0;
++    int files_done = 0, files_total = 0, copying_artwork = 0;
++    int64_t byte_done = 0, byte_total = 0;
++    unsigned serial = 0;
++    pthread_mutex_lock(&ds_shared.mu);
++    if (ds_shared.fatal) completed = 2;
++    else if (!ds_shared.busy && phase == CONNECTING) {
++        snprintf(ds_shared.sync_folder, sizeof ds_shared.sync_folder, "%s", job_folder);
++        ds_shared.sync_files = job_paths;
++        ds_shared.sync_cover = job_cover;
++        snprintf(ds_shared.sync_playlist, sizeof ds_shared.sync_playlist, "%s", job_playlist);
++        ds_shared.command = removing ? 4 : 2;
++        ds_shared.busy = 1;
++        phase = COPYING;
++        pthread_cond_signal(&ds_shared.wake);
++    } else if (!ds_shared.busy && phase == COPYING) completed = ds_shared.done;
++    if (phase == COPYING || completed) say(ds_shared.message, 0);
++    if (phase == COPYING) {
++        serial=ds_shared.transfer_serial;
++        byte_done=ds_shared.byte_done;
++        byte_total=ds_shared.byte_total;
++        copying_artwork=ds_shared.artwork_copying;
++        files_done=ds_shared.files_done;
++        files_total=ds_shared.files_total;
++    }
++    if (completed) {
++        saved = ds_shared.files_saved;
++        removed = ds_shared.files_removed;
++        artwork = ds_shared.artwork_saved;
++        kept = ds_shared.files_kept;
++        playlist_ready = completed == 1 && ds_shared.imported_dir[0];
++        if (playlist_ready) snprintf(import_dir, sizeof import_dir, "%s", ds_shared.imported_dir);
++    }
++    pthread_mutex_unlock(&ds_shared.mu);
++    if (!completed && !removing && files_total) {
++        uint32_t now=lv_tick_get();
++        if (serial!=progress_serial) { progress_serial=serial; progress_start=now; }
++        uint32_t elapsed=now-progress_start;
++        char message[96];
++        if (copying_artwork || files_done>=files_total)
++            snprintf(message,sizeof message,"%d/%d tracks | saving artwork",files_done,files_total);
++        else if (byte_done>0 && byte_total>byte_done && elapsed>=1100) {
++            double seconds=(double)(byte_total-byte_done)/byte_done*elapsed/1000;
++            if (seconds<3600)
++                snprintf(message,sizeof message,"%d/%d | %d%% | ~%ds this file",files_done,files_total,
++                         (int)(100.0*byte_done/byte_total),(int)seconds+1);
++            else snprintf(message,sizeof message,"%d/%d tracks | downloading",files_done,files_total);
++        } else snprintf(message,sizeof message,"%d/%d tracks | downloading",files_done,files_total);
++        say(message,0);
++    }
++    if (completed) {
++        if (removing) {
++            char message[112];
++            snprintf(message,sizeof message,"%d removed, %d kept on the card.",removed,kept);
++            if (completed==1 || removed) say(message,1);
++            else ui_toast(status);
++        } else if (completed == 1) {
++            char message[96];
++            snprintf(message, sizeof message, "%d copied, %d already on card%s%s.",
++                     saved, kept, artwork ? ", artwork saved" : "", omitted_tracks ? "; streaming tracks skipped" : "");
++            say(message, 1);
++        } else if (saved) {
++            char detail[sizeof status];
++            snprintf(detail, sizeof detail, "%d copied before error. %.210s", saved, status);
++            say(detail, 1);
++        } else ui_toast(status);
++        if (saved || artwork || removed || playlist_ready) ui_index_downloads();
++        ds_backend_stop();
++        phase = CLOSING;
++    }
++}
++
++void ma_download_index_finished(int success)
++{
++    if (!import_dir[0]) return;
++    if (success) mdb_import_m3u_dir(import_dir);
++    import_dir[0] = 0;
++}
+diff --git a/ui/ma_download.h b/ui/ma_download.h
+new file mode 100644
+index 0000000..d7cbc18
+--- /dev/null
++++ b/ui/ma_download.h
+@@ -0,0 +1,26 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#ifndef DISKOS_MA_DOWNLOAD_H
++#define DISKOS_MA_DOWNLOAD_H
++
++#include <stdio.h>
++
++#ifndef MA_MUSIC_ROOT
++#define MA_MUSIC_ROOT "media/music"
++#endif
++
++/* Takes ownership of paths, including when the job is refused. */
++void ma_download_start(const char *folder, FILE *paths, const char *playlist, int omitted);
++void ma_download_start_album(FILE *paths, FILE *cover, int omitted);
++typedef struct { unsigned present, total; int artwork; } ma_offline_state_t;
++int ma_download_track_present(const char *relative);
++ma_offline_state_t ma_download_collection_state(const char *key);
++FILE *ma_download_read_plan(const char *key);
++void ma_download_write_plan(const char *key, FILE *paths);
++void ma_download_remove(FILE *paths);
++void ma_download_configure(void);
++void ma_download_tick(void);
++int ma_download_active(void);
++const char *ma_download_status(void);
++void ma_download_index_finished(int success);
++
++#endif
+diff --git a/ui/ma_keys.c b/ui/ma_keys.c
+new file mode 100644
+index 0000000..03f7bf2
+--- /dev/null
++++ b/ui/ma_keys.c
+@@ -0,0 +1,140 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#include "ma_keys.h"
++#include "ma.h"
++#include "screens.h"
++#include <fcntl.h>
++#include <linux/input.h>
++#include <string.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++
++#define DOUBLE_MS 300u
++#define HOLD_MS 550u
++#define OPEN_MUSIC_MS 2000u
++
++/* V2.57 echo_sys_key_handler dispatches 250 to Play and 251/252 to the physical plus/minus taps.
++ * The stock driver reports the two hold codes in the opposite order.
++ * The same dispatcher accepts explicit hold/double codes, so accept either
++ * those classified events or ordinary press/release/repeat from the driver. */
++enum { DISC_PLAY=250, DISC_UP=251, DISC_DOWN=252, DISC_DOWN_HOLD=262,
++       DISC_UP_HOLD=263, DISC_UP_DOUBLE=266, DISC_DOWN_DOUBLE=267,
++       DISC_PLAY_HOLD=268, DISC_PLAY_DOUBLE=269 };
++
++enum ma_key_action ma_keys_event(ma_keys_t *keys, unsigned code, int value, uint32_t now)
++{
++    int slot = code == DISC_PLAY || code == KEY_PLAYPAUSE ? 0 :
++               code == DISC_UP || code == KEY_VOLUMEUP ? 1 :
++               code == DISC_DOWN || code == KEY_VOLUMEDOWN ? 2 : -1;
++    if (code == DISC_PLAY_HOLD) {
++        if (value == 0) { keys->classified_hold = 0; return MA_KEY_NONE; }
++        if (keys->classified_hold) return MA_KEY_NONE;
++        keys->classified_hold = 1;
++        keys->tap_pending = 0;
++        if ((keys->down & 1u) || keys->play_long) return MA_KEY_NONE;
++        return MA_KEY_OPEN_MUSIC;
++    }
++    if (slot < 0) {
++        if (value != 1) return MA_KEY_NONE;
++        switch (code) {
++        case DISC_UP_HOLD: case DISC_UP_DOUBLE:
++            keys->down &= ~2u; return MA_KEY_NEXT;
++        case DISC_DOWN_HOLD: case DISC_DOWN_DOUBLE:
++            keys->down &= ~4u; return MA_KEY_PREVIOUS;
++        case DISC_PLAY_DOUBLE:
++            keys->down &= ~1u; keys->tap_pending = 0; return MA_KEY_NEXT;
++        case KEY_NEXTSONG: return MA_KEY_NEXT;
++        case KEY_PREVIOUSSONG: return MA_KEY_PREVIOUS;
++        default: return MA_KEY_NONE;
++        }
++    }
++    unsigned mask = 1u << slot;
++    if (value == 1 && !(keys->down & mask)) {
++        keys->down |= mask;
++        keys->down_at[slot] = now;
++        if (slot == 0) keys->play_long = 0;
++        return MA_KEY_NONE;
++    }
++    if (value != 0 || !(keys->down & mask)) return MA_KEY_NONE;
++    keys->down &= ~mask;
++    int long_press = now - keys->down_at[slot] >= HOLD_MS;
++    if (slot == 1) return long_press ? MA_KEY_NEXT : MA_KEY_UP;
++    if (slot == 2) return long_press ? MA_KEY_PREVIOUS : MA_KEY_DOWN;
++    if (keys->play_long) return MA_KEY_NONE;
++    if (now - keys->down_at[0] >= OPEN_MUSIC_MS) {
++        keys->tap_pending = 0;
++        keys->play_long = 1;
++        return MA_KEY_OPEN_MUSIC;
++    }
++    if (long_press) { keys->tap_pending = 0; return MA_KEY_NONE; }
++    if (keys->tap_pending && keys->down_at[slot] - keys->tap_at <= DOUBLE_MS) {
++        keys->tap_pending = 0;
++        return MA_KEY_NEXT;
++    }
++    keys->tap_at = now;
++    keys->tap_pending = 1;
++    return MA_KEY_NONE;
++}
++
++enum ma_key_action ma_keys_expire(ma_keys_t *keys, uint32_t now)
++{
++    if ((keys->down & 1u) && !keys->play_long && now - keys->down_at[0] >= OPEN_MUSIC_MS) {
++        keys->play_long = 1;
++        keys->tap_pending = 0;
++        return MA_KEY_OPEN_MUSIC;
++    }
++    if (!keys->tap_pending || (keys->down & 1u) || now - keys->tap_at <= DOUBLE_MS)
++        return MA_KEY_NONE;
++    keys->tap_pending = 0;
++    return MA_KEY_TOGGLE;
++}
++
++static void route(enum ma_key_action action, int active)
++{
++    if (action == MA_KEY_OPEN_MUSIC) { ma_browser_shortcut(); return; }
++    if (action == MA_KEY_NONE || !active) return;
++    int remote = active == 2;
++    if (action == MA_KEY_UP || action == MA_KEY_DOWN) {
++        if (remote) ma_browser_control(action == MA_KEY_UP ? "louder" : "quieter", 0);
++        return; /* Sendspin uses the DISC's own volume keys and DAC. */
++    }
++    const char *command = action == MA_KEY_NEXT ? "next" :
++                          action == MA_KEY_PREVIOUS ? "previous" : "toggle";
++    if (remote) ma_browser_control(command, 0);
++    else ma_send(command);
++}
++
++void ma_keys_tick(void)
++{
++    static int fd = -1, target = -1;
++    static ma_keys_t keys;
++    static uint32_t last_open;
++    int active = ma_browser_remote_active() ? 2 : (ma_has_track() ? 1 : 0);
++    if (active != target) {
++        keys.tap_pending = 0;
++        keys.down &= 1u;
++        target = active;
++    }
++    uint32_t now = lv_tick_get();
++    if (fd < 0) {
++        if (last_open && now - last_open < 3000) return;
++        last_open = now ? now : 1;
++        fd = open("/dev/input/event0", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
++        if (fd < 0) return;
++        char name[80] = "";
++        if (ioctl(fd, EVIOCGNAME(sizeof name), name) < 0 || strcmp(name, "x2000_key")) {
++            close(fd);
++            fd = -1;
++            return;
++        }
++    }
++    struct input_event events[16];
++    ssize_t bytes;
++    while ((bytes = read(fd, events, sizeof events)) > 0) {
++        for (size_t i = 0; i < (size_t)bytes / sizeof *events; i++) {
++            const struct input_event *event = &events[i];
++            if (event->type == EV_SYN && event->code == SYN_DROPPED) keys = (ma_keys_t){0};
++            else if (event->type == EV_KEY) route(ma_keys_event(&keys, event->code, event->value, now), active);
++        }
++    }
++    route(ma_keys_expire(&keys, now), active);
++}
+diff --git a/ui/ma_keys.h b/ui/ma_keys.h
+new file mode 100644
+index 0000000..73df92a
+--- /dev/null
++++ b/ui/ma_keys.h
+@@ -0,0 +1,17 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++#ifndef DISKOS_MA_KEYS_H
++#define DISKOS_MA_KEYS_H
++
++#include <stdint.h>
++
++enum ma_key_action { MA_KEY_NONE, MA_KEY_TOGGLE, MA_KEY_NEXT, MA_KEY_PREVIOUS, MA_KEY_UP, MA_KEY_DOWN, MA_KEY_OPEN_MUSIC };
++typedef struct {
++    uint32_t down_at[3], tap_at;
++    unsigned down, tap_pending, play_long, classified_hold;
++} ma_keys_t;
++
++enum ma_key_action ma_keys_event(ma_keys_t *keys, unsigned code, int value, uint32_t now);
++enum ma_key_action ma_keys_expire(ma_keys_t *keys, uint32_t now);
++void ma_keys_tick(void);
++
++#endif
+diff --git a/ui/main.c b/ui/main.c
+index 3fdcc1d..a414b4f 100644
+--- a/ui/main.c
++++ b/ui/main.c
+@@ -34,6 +34,8 @@
+ #include "fb_pan.h"
+ #include "controls.h"
+ #include "screens.h"
++#include "ma_download.h"
++#include "ma_keys.h"
+ #include "npshade.h"
+ #include "quicksettings.h"
+ #include "ui.h"
+@@ -166,6 +168,22 @@ static int read_int_file(const char *path){
+  * sent while the player is unlocked. Press and release go in one write, so the release can't be lost (a key left
+  * down would start the player's shutdown hold). */
+ #define PLAYER_POWER_KEY 265
++static int player_power_held(void)
++{
++    static volatile uint32_t *gpe;
++    static int tried;
++    if (!tried) {
++        tried = 1;
++        int fd = open("/dev/mem", O_RDONLY | O_SYNC | O_CLOEXEC);
++        if (fd >= 0) {
++            void *mapped = mmap(NULL, 4096, PROT_READ, MAP_SHARED, fd, 0x10010000);
++            close(fd);
++            if (mapped != MAP_FAILED) gpe = (volatile uint32_t *)((char *)mapped + 0x400);
++        }
++    }
++    return gpe && !(*gpe & (1u << 31));
++}
++
+ static int player_power_press(void){
+     int fd = open("/dev/input/event0", O_WRONLY | O_CLOEXEC);
+     if(fd < 0){ fprintf(stderr, "lock: open event0: %s\n", strerror(errno)); return -1; }
+@@ -273,6 +291,7 @@ static void hwclock_save_tick(lv_timer_t *t);   /* defined below: starts the RTC
+  * RESCAN   : 0622000C0001 (NAS-family; unverified) */
+ int ui_local_playback_allowed(void);   /* defined with the launch verdict, below */
+ int ui_seek_to(long ms){
++    if(ma_browser_remote_active()) return ma_browser_control("seek", ms / 1000);
+     if(ma_controls()) return ma_seek(ms);               /* MA Sendspin: Music Assistant owns the track */
+     /* A seek drives the player's current (card-backed) track, so it is card access like any other: never
+      * before this boot's launch verdict qualified the player, and never while SD access is held. */
+@@ -1038,6 +1057,15 @@ static void localplayer_workmode_cb(lv_timer_t *t){
+     done_gen = gen;   /* only mark this generation initialised once ALL three commands were actually sent */
+     fprintf(stderr,"v2.40 workmode: local-init sent once (gen %u)\n", gen); fflush(stderr);
+ }
++static int g_index_downloads;
++void ui_index_downloads(void){ g_index_downloads = 1; }
++static void index_downloads_tick(void){
++    if(!g_index_downloads || ma_download_active() || scanner_active() || !sd_io_allowed() || !ui_local_playback_allowed()) return;
++    if(scanner_start() == 0){
++        g_index_downloads = 0;
++        ui_toast("Indexing downloaded music...");
++    }
++}
+ void ui_rescan_library(void){
+     if(scanner_active()){ if(scanner_cancel()) ui_toast("Cancelling scan..."); return; }   /* refused once it is committing: completion reports */   /* the row reads "Stop" while a scan runs */
+     if(!ui_local_playback_allowed()){ ui_toast("Return to local playback to scan"); return; }
+@@ -1074,6 +1102,7 @@ static void scanner_poll(lv_timer_t *t){
+     ui_scan_orbit(scanner_active());   /* fork: the dot runs around the rim while a scan runs (lost in the 1.2.0 merge) */
+     if(scanner_take_finished()){
+         mdb_load();               /* reload the in-memory library (also invalidates the group caches) */
++        if(!g_index_downloads) ma_download_index_finished(scanner_outcome()==SCAN_OUT_COMMITTED && !mdb_load_failed());
+         library_ensure_capacity(); /* grow row buffers if a clean first-boot 1-song alloc just gained thousands */
+         library_refresh();        /* rebuild whatever Library view is showing */
+         albumwall_prewarm_seed(); /* queue covers for any newly-scanned albums (no Album-view visit required) */
+@@ -1096,6 +1125,7 @@ static void scanner_poll(lv_timer_t *t){
+         else                 snprintf(b, sizeof b, "No music found");
+         ui_toast(b);
+     }
++    index_downloads_tick();
+ }
+ static unsigned g_play_last_gen = 0xFFFFFFFFu; static uint32_t g_play_last_tick = 0;   /* generation + tick of the last play command we sent */
+ /* Is a previous play still starting? g_playing lags the stream by seconds and 0666 under it releases the local output. */
+@@ -1140,6 +1170,7 @@ int ui_pp_icon_playing(int real_playing){
+  * cs43131 gain path as the hardware vol keys. */
+ int ui_set_volume(int vol){
+     if(vol < 0) vol = 0; if(vol > VOL_MAX) vol = VOL_MAX;
++    if(ma_browser_remote_active()) return ma_browser_control("volume", (vol * 100 + VOL_MAX / 2) / VOL_MAX);
+     char f[16]; snprintf(f, sizeof f, "0715000C%04X", vol);
+     int rc = ipc_send_cmd(f);
+     /* Successful drags can send many frames; retain failures and opt-in detail. */
+@@ -1234,6 +1265,7 @@ int ui_play_defer_transport(int is_toggle){
+ static int ui_play_list_ex(int list_type, const char *name, int pos1, int build_idx){
+     if(modes_output_busy()){ ui_toast("Switching output - try again"); return 0; }   /* an output switch (0666 re-init) is in flight or recovering */
+     if(!ui_local_playback_allowed()){ ui_toast("Return to local playback first"); return 0; }
++    ma_browser_release_remote();
+     if(play_waits_for_codec()){                                /* headphones just connected: switch first, then play */
+         g_dp.kind = 1; g_dp.list_type = list_type; g_dp.pos1 = pos1; g_dp.build_idx = build_idx;
+         g_dp.q_internal = g_q_internal; snprintf(g_dp.name, sizeof g_dp.name, "%s", name ? name : "");
+@@ -1820,6 +1852,7 @@ void app_launch(const char *exec){
+         return;
+     }
+     if(!strcmp(exec, APP_BUILTIN_SHELF)){discshelf_landing();return;}
++    if(!strcmp(exec, APP_BUILTIN_MA_BROWSER)){ma_browser_open();return;}
+     if(!strcmp(exec, APP_BUILTIN_RUNNER)){runner_landing();return;}
+     if(!strcmp(exec, APP_BUILTIN_SPHERE)){ sphere_ui_landing(); return; }   /* built in: a screen of mq_ui */
+     if(!strcmp(exec, APP_BUILTIN_STATS)){
+@@ -3569,6 +3602,7 @@ int main(int argc, char **argv){
+         { void ui_shufhist_tick(const track_state_t *); ui_shufhist_tick(&st); }   /* Previous on shuffle: what played */
+         {void zthumb_tick(void);zthumb_tick();} if(th_zune()){void zune_ui_tick(void);zune_ui_tick();}
+         discshelf_tick();
++        ma_keys_tick();
+         play_defer_tick();           /* a play waiting for the codec switch */
+         crashlog_tick(); crashlog_screen(screen_current());   /* freeze detector + memory watch; the stall reporter's screen (log only) */
+         {   /* the player restarted underneath us: worth a line in the crash log (who went down first?) */
+@@ -3845,6 +3879,9 @@ int main(int argc, char **argv){
+                             if(dx < 0) screen_show(SCR_NPHUB);
+                             else       screen_back();
+                         }
++                    } else if(cur==SCR_MA_BROWSER && s_press_scr==cur &&
++                              ma_browser_playing_swipe(sx,dx,dy,dt,g_swipe_thresh,disco_mirror())){
++                        /* The opposite edge returns to playback without leaving the browser position. */
+                     } else if(cur==SCR_HOME && horiz && SIDE_DX(dx)<0 && adx>=g_swipe_thresh && dt<700 && !seek_touch){
+                         apps_reload();
+                         onboarding_discovered(HINT_SHORTCUTS);
+@@ -3968,17 +4005,11 @@ int main(int argc, char **argv){
+              * screen while that runs. The level is read from the GPIO pin (X2000 GPE bit 31, active low) because the
+              * input layer never delivers this key to us. Released early and still running 3.5 s later: a false
+              * alarm, the screen goes away. Hold time: cfg "pwr_hold_ms" (default 5000, the player's own 5 s hold). */
+-            static volatile uint32_t *gpe; static int gpe_tried; static uint32_t last_pkpoll;
++            static uint32_t last_pkpoll;
+             static int pk_down, pk_shown, pk_seen_up; static uint32_t pk_since, pk_rel;   /* pk_seen_up: ignore a key still held from power-on */
+             if(lv_tick_elaps(last_pkpoll) >= 50){
+                 last_pkpoll = lv_tick_get();
+-                if(!gpe && !gpe_tried){
+-                    gpe_tried = 1;
+-                    int m = open("/dev/mem", O_RDONLY | O_SYNC | O_CLOEXEC);
+-                    if(m >= 0){ void *mp = mmap(NULL, 4096, PROT_READ, MAP_SHARED, m, 0x10010000); close(m);
+-                                if(mp != MAP_FAILED) gpe = (volatile uint32_t *)((char *)mp + 0x400); }
+-                }
+-                int d = gpe ? (((*gpe >> 31) & 1u) == 0) : 0;
++                int d = player_power_held();
+                 if(!d) pk_seen_up = 1;
+                 if(d && !pk_down && pk_seen_up){ pk_down = 1; pk_since = lv_tick_get(); }
+                 else if(!d && pk_down){ pk_down = 0; pk_rel = lv_tick_get(); }
+diff --git a/ui/menu_apps.c b/ui/menu_apps.c
+index a52cb7f..3e7ddf4 100644
+--- a/ui/menu_apps.c
++++ b/ui/menu_apps.c
+@@ -20,8 +20,11 @@ static int compare(const void *a,const void *b){
+     return n?n:strcmp(x->id,y->id);
+ }
+ void menu_apps_scan(void){
+-    menu_app_t *next=calloc(16,sizeof *next);if(!next)return;int n=1,capacity=16;
++    menu_app_t *next=calloc(16,sizeof *next);if(!next)return;int n=2,capacity=16;
+     md5_hex("disc-shelf",10,next[0].id);strcpy(next[0].name,"Disc Shelf");strcpy(next[0].exec,"builtin:disc-shelf");strcpy(next[0].tagline,"Your music, to go.");strcpy(next[0].button,"Browse collection");
++    md5_hex("music-assistant",15,next[1].id);
++    strcpy(next[1].name,"Music Assistant");
++    strcpy(next[1].exec,"builtin:music-assistant");
+     DIR *d=opendir(MENU_APPS_DIR);if(!d){free(apps);apps=next;count=n;return;}
+     struct dirent *de;
+     while((de=readdir(d))){
+diff --git a/ui/npmenus.c b/ui/npmenus.c
+index 1100e3c..81c6582 100644
+--- a/ui/npmenus.c
++++ b/ui/npmenus.c
+@@ -139,6 +139,7 @@ static void ctx_artist_cb(lv_event_t *e){
+ static void plpick_reload(void);
+ static void ctx_addpl_cb(lv_event_t *e){
+     if(lv_event_get_code(e)!=LV_EVENT_CLICKED) return;
++    if(ma_browser_can_download_current()){ ma_browser_download_current(); return; }
+     if(!g_path[0]){ ui_toast("No song to add"); return; }   /* nothing playing/loaded */
+     plpick_set_song(g_path, 0, NULL);          /* add the current track */
+     plpick_reload();                  /* refresh list + clear any old toast */
+@@ -426,6 +427,7 @@ static void zune_actions(lv_obj_t *box, const track_state_t *st){
+     npmenu_set(st, 1, NULL);                                    /* the track this menu acts on */
+     lv_obj_set_style_bg_color(box, TC(CANVAS), 0); lv_obj_set_style_bg_opa(box, LV_OPA_COVER, 0);
+     zdial_build(box, ZA_LABEL, ZA_N, ZA_ALBUM, zune_act_pick, 56, "npmenu.zune");
++    if(ma_browser_can_download_current()) zdial_set_text(ZA_PLAYLIST, "download");
+     zune_fav_paint();
+     char t[200];
+     if(st && st->have_track) snprintf(t, sizeof t, "%.90s%s%.90s", st->title, st->artist[0] ? " \xC2\xB7 " : "", st->artist);
+@@ -479,7 +481,8 @@ static void classic_actions(lv_obj_t *box, const track_state_t *st, int book){
+     static const char *const names[] = {"Favourite","Go to Album","Go to Artist","Add to Playlist","Queue","Play Mode","Lyrics","Immersive","Song Info","Sleep Timer","Equalizer","Tags"};
+     _Static_assert(sizeof names / sizeof names[0] == SHEET_N, "classic action names");
+     for(int k = 0; k < SHEET_N; k++){
+-        lv_obj_t *r = classic_row(list, names[k], SHEET_ORDER[k] != ZA_FAV);
++        const char *name = SHEET_ORDER[k] == ZA_PLAYLIST && ma_browser_can_download_current() ? "Download" : names[k];
++        lv_obj_t *r = classic_row(list, name, SHEET_ORDER[k] != ZA_FAV);
+         if(SHEET_ORDER[k] == ZA_FAV){
+             lv_obj_t *v = lv_label_create(r); lv_label_set_text(v, st->is_favorite ? "On" : "Off"); g_cl_fav = v;
+             lv_obj_set_style_text_font(v, TF(UI_20), 0); lv_obj_set_style_text_color(v, TC(TEXT_PRIMARY), 0);
+@@ -544,6 +547,11 @@ static void build_menu(lv_obj_t *box){
+         lv_obj_set_style_text_font(g_orb.icon[0], &font_theme_20, 0);
+         for(int i = 0; i < 8; i++) lv_obj_add_event_cb(g_orb.btn[i], CB[i], LV_EVENT_CLICKED, NULL);
+     }
++    if(!book && ma_browser_can_download_current()){
++        int slot = ring ? 7 : 1;
++        orbit_set_glyph(&g_orb,slot,LV_SYMBOL_DOWNLOAD);
++        if(g_orb.cap[slot]) lv_label_set_text(g_orb.cap[slot],"Download");
++    }
+     if(ring) orbit_spread();
+     orbit_popup_polish(&g_orb);
+     if(ring){ void disco_vec_icon(lv_obj_t *, const char *, int);   /* album: a record; artist: a microphone */
+diff --git a/ui/screenmgr.c b/ui/screenmgr.c
+index 385f22e..19c77d6 100644
+--- a/ui/screenmgr.c
++++ b/ui/screenmgr.c
+@@ -314,8 +314,12 @@ void screen_back(void)
+     if (s_current == SCR_SETLIST && settings_back_consumed()) return;
+     if (s_current == SCR_STATS && stats_back_consumed()) return;
+     if (s_current == SCR_SHELF && discshelf_back_consumed()) return;
++    if (s_current == SCR_MA_BROWSER && ma_browser_back()) return;
+     if (s_current == SCR_SPHERE && sphere_ui_back_consumed()) return;   /* SongSphere: up one page */          /* Stats: Wrapped / top 15 -> the list */   /* Disco Options -> Display */
+-    if (s_sp <= 0) return;
++    if (s_sp <= 0) {
++        if (s_current == SCR_HOME && ma_browser_can_resume()) ma_browser_resume();
++        return;
++    }
+     int from = s_current;
+     int prev = s_stack[--s_sp];
+     if(prev == SCR_ROULETTE_SPIN && s_sp > 0) prev = s_stack[--s_sp];   /* a finished spin: back to its landing page */
+@@ -328,7 +332,7 @@ int screen_back_leads_nowhere(void){
+     if(s_current != SCR_HOME || s_sp > 0) return 0;
+     if(th_simple() && simple_nav_is_open()) return 0;
+     if(disco_track_overlay_visible()) return 0;
+-    return 1;
++    return !ma_browser_can_resume();
+ }
+ int screen_popping(void){ return s_popping; }   /* 1 inside screen_back's transition (Disco: Search keeps its results) */
+ 
+@@ -419,6 +423,7 @@ void screens_init(void)
+     s_roots[SCR_SPHERE]    = screen_make_root(parent);
+     s_roots[SCR_SHELF] = screen_make_root(parent);
+     s_roots[SCR_RUNNER] = screen_make_root(parent);
++    s_roots[SCR_MA_BROWSER] = screen_make_root(parent);
+     s_roots[SCR_UPNEXT] = screen_make_root(parent);
+     s_roots[SCR_DATETIME] = screen_make_root(parent);
+ 
+@@ -459,6 +464,7 @@ void screens_init(void)
+     sphere_ui_create(s_roots[SCR_SPHERE]);
+     discshelf_create(s_roots[SCR_SHELF]);
+     runner_create(s_roots[SCR_RUNNER]);
++    ma_browser_create(s_roots[SCR_MA_BROWSER]);
+     search_create(s_roots[SCR_SEARCH]);
+     saver_create(s_roots[SCR_SAVER]);
+     quicksettings_create(s_roots[SCR_QUICK]);
+diff --git a/ui/screens.h b/ui/screens.h
+index 1563da6..e999aa1 100644
+--- a/ui/screens.h
++++ b/ui/screens.h
+@@ -87,7 +87,7 @@ void tagfix_current_album(void);      /* NP menu: the same for every track of it
+ void tagfix_auto_tick(const track_state_t *st, int playing);   /* Auto-tag (Settings > Playback) */
+ void ui_np_tags_changed(void);        /* tags were rewritten: lyrics views reload */
+ #include <stdbool.h>
+-enum { SCR_HOME, SCR_LIBRARY, SCR_NOWPLAYING, SCR_SETTINGS, SCR_SETTING_DETAIL, SCR_SEARCH, SCR_SAVER, SCR_QUICK, SCR_SONGINFO, SCR_NPMENU, SCR_TUNE, SCR_EQ, SCR_APPS, SCR_NPHUB, SCR_PLPICK, SCR_PLVIEW, SCR_WIFI, SCR_WIFI_INFO, SCR_BT, SCR_BT_INFO, SCR_WEATHER, SCR_LYRICS, SCR_COLORPICK, SCR_LASTFM, SCR_WORKMODE, SCR_DEBUG, SCR_FOLDER, SCR_BOOKS, SCR_CHAPTERS, SCR_SETLIST, SCR_QSCONFIG, SCR_ALBUMWALL, SCR_USAGE, SCR_QUEUE, SCR_SCCONFIG, SCR_MODEINFO, SCR_UPNEXT, SCR_DATETIME, SCR_EQ_EDITOR, SCR_MA, SCR_ROULETTE, SCR_APPLAND, SCR_STATS, SCR_APPSHELF, SCR_APPPICK, SCR_SPHERE, SCR_ROULETTE_SPIN, SCR_SHELF, SCR_RUNNER, SCR_COUNT };
++enum { SCR_HOME, SCR_LIBRARY, SCR_NOWPLAYING, SCR_SETTINGS, SCR_SETTING_DETAIL, SCR_SEARCH, SCR_SAVER, SCR_QUICK, SCR_SONGINFO, SCR_NPMENU, SCR_TUNE, SCR_EQ, SCR_APPS, SCR_NPHUB, SCR_PLPICK, SCR_PLVIEW, SCR_WIFI, SCR_WIFI_INFO, SCR_BT, SCR_BT_INFO, SCR_WEATHER, SCR_LYRICS, SCR_COLORPICK, SCR_LASTFM, SCR_WORKMODE, SCR_DEBUG, SCR_FOLDER, SCR_BOOKS, SCR_CHAPTERS, SCR_SETLIST, SCR_QSCONFIG, SCR_ALBUMWALL, SCR_USAGE, SCR_QUEUE, SCR_SCCONFIG, SCR_MODEINFO, SCR_UPNEXT, SCR_DATETIME, SCR_EQ_EDITOR, SCR_MA, SCR_ROULETTE, SCR_APPLAND, SCR_STATS, SCR_APPSHELF, SCR_APPPICK, SCR_SPHERE, SCR_ROULETTE_SPIN, SCR_SHELF, SCR_RUNNER, SCR_MA_BROWSER, SCR_COUNT };
+ void screens_init(void);
+ void screen_show(int which);
+ void screen_back(void);
+@@ -551,6 +551,20 @@ void roulette_spin_create(lv_obj_t *root);
+ void roulette_spin_open(void);              /* a fresh sample, the wheel while covers are prepared, then the spin */
+ 
+ #define APP_BUILTIN_SHELF "builtin:disc-shelf"
++#define APP_BUILTIN_MA_BROWSER "builtin:music-assistant"
++void ma_browser_create(lv_obj_t *root);
++void ma_browser_open(void);
++int ma_browser_shortcut(void);
++int ma_browser_can_resume(void);
++int ma_browser_playing_swipe(int x, int dx, int dy, unsigned elapsed, int threshold, int mirrored);
++void ma_browser_resume(void);
++int ma_browser_back(void);
++int ma_browser_remote_active(void);
++int ma_browser_control(const char *command, long value);
++void ma_browser_release_remote(void);
++int ma_browser_can_download_current(void);
++void ma_browser_download_current(void);
++void ui_index_downloads(void);
+ #define APP_BUILTIN_RUNNER "builtin:cat-dash"   /* Cat Dash: an endless runner, a screen of mq_ui (runner.c) */
+ void runner_create(lv_obj_t *root);
+ void runner_open(void);
+diff --git a/ui/tests/discshelf/smb_driver.c b/ui/tests/discshelf/smb_driver.c
+index 1d3a51a..b51c558 100644
+--- a/ui/tests/discshelf/smb_driver.c
++++ b/ui/tests/discshelf/smb_driver.c
+@@ -17,6 +17,27 @@ int main(int argc,char**argv){
+  send(1,(request_t){.view=SMB_BROWSER},0);idle();fprintf(stderr,"browse: %s (%d/%d)\n",ds_shared.message,ds_shared.count,ds_shared.total_count);
+  if(!strcmp(argv[2],"reject")){assert(ds_shared.count==0);goto close;}
+  assert(ds_shared.count==PAGE&&ds_shared.total_count>=88);
++ FILE *paths=tmpfile();assert(paths);
++ assert(fputs("media/music/Album/01.flac\nmedia/music/Second/02.flac\n",paths)>=0&&!fflush(paths));
++ pthread_mutex_lock(&ds_shared.mu);
++ ds_shared.npicks=0;ds_shared.sync_files=paths;
++ strcpy(ds_shared.sync_playlist,"Offline mix");
++ pthread_mutex_unlock(&ds_shared.mu);
++ send(2,(request_t){.view=SMB_BROWSER},0);idle();
++ assert(ds_shared.done==1&&ds_shared.imported_dir[0]&&ds_shared.files_saved==2&&ds_shared.artwork_saved==1);
++ pthread_mutex_lock(&ds_shared.mu);
++ ds_shared.sync_files=NULL;ds_shared.sync_playlist[0]=0;
++ pthread_mutex_unlock(&ds_shared.mu);
++ fclose(paths);
++ FILE *removal=tmpfile();assert(removal);
++ assert(fputs("media/music/Remove/01.flac\nmedia/music/Remove/02.flac\n",removal)>=0&&!fflush(removal));
++ pthread_mutex_lock(&ds_shared.mu);ds_shared.sync_files=removal;pthread_mutex_unlock(&ds_shared.mu);
++ send(2,(request_t){.view=SMB_BROWSER},0);idle();
++ assert(ds_shared.done==1&&ds_shared.files_saved==1&&ds_shared.files_kept==1);
++ send(4,(request_t){.view=SMB_BROWSER},0);idle();
++ assert(ds_shared.done==1&&ds_shared.files_removed==1&&ds_shared.files_kept==1);
++ pthread_mutex_lock(&ds_shared.mu);ds_shared.sync_files=NULL;pthread_mutex_unlock(&ds_shared.mu);
++ fclose(removal);
+  char dbpath[1600];snprintf(dbpath,sizeof dbpath,"%s/.shelf/smb-catalog.sqlite",argv[3]);sqlite3*d=NULL;assert(sqlite3_open(dbpath,&d)==SQLITE_OK);
+  item_t album=lookup(d,"Album",SMB_DIR),unowned=lookup(d,"Unowned.flac",SMB_FILE),large=lookup(d,"ZZ-large.bin",SMB_FILE);
+  send(3,(request_t){.view=SMB_BROWSER,.offset=60},0);idle();assert(ds_shared.offset==60&&ds_shared.count>0);
+diff --git a/ui/tests/discshelf/smb_test.py b/ui/tests/discshelf/smb_test.py
+index 01832e5..e5a2588 100644
+--- a/ui/tests/discshelf/smb_test.py
++++ b/ui/tests/discshelf/smb_test.py
+@@ -10,7 +10,7 @@ subprocess.run(['python3',str(ui/'tools/build_smb.py'),'--cc','cc','--out',str(u
+ lib=ui/'vendor/smb-build/libsmb2.a';env={**os.environ,'ASAN_OPTIONS':'detect_leaks=0'}
+ with tempfile.TemporaryDirectory(prefix='disco-smb-test-') as temp:
+  root=Path(temp);exe=root/'client';server=root/'server';connection=root/'connection'
+- subprocess.run(['cc','-g','-pthread','-fsanitize=address,undefined','-I'+str(ui),'-I'+str(ui/'vendor/libsmb2/include'),str(here/'smb_driver.c'),*[str(ui/'discshelf'/x) for x in ['engine.c','net.c','json.c','connection.c','smb.c','smb_publish.c','lifecycle.c']],str(ui/'md5.c'),str(ui/'sqlite3.o'),str(lib),'-lm','-ldl','-o',str(exe)],check=True)
++ subprocess.run(['cc','-g','-pthread','-fsanitize=address,undefined','-I'+str(ui),'-I'+str(ui/'vendor/libsmb2/include'),str(here/'smb_driver.c'),*[str(ui/'discshelf'/x) for x in ['engine.c','net.c','json.c','connection.c','smb.c','smb_publish.c','lifecycle.c']],str(ui/'md5.c'),str(ui/'sendspin_crypto.c'),str(ui/'vendor/monocypher/monocypher.c'),str(ui/'vendor/monocypher/monocypher-ed25519.c'),str(ui/'sqlite3.o'),str(lib),'-lm','-ldl','-o',str(exe)],check=True)
+  subprocess.run(['cc','-g','-I'+str(ui/'vendor/libsmb2/include'),str(here/'smb_fixture_server.c'),str(lib),'-o',str(server)],check=True)
+  subprocess.run(['cc','-g','-pthread','-fsanitize=address,undefined','-I'+str(ui),str(here/'connection_test.c'),str(ui/'discshelf/connection.c'),'-o',str(connection)],check=True)
+  cdir=root/'config-test';cdir.mkdir();subprocess.run([str(connection),str(cdir)],env=env,check=True)
+@@ -44,7 +44,26 @@ with tempfile.TemporaryDirectory(prefix='disco-smb-test-') as temp:
+     print(result.stdout.strip())
+    finally:
+     proc.terminate();proc.wait(timeout=10)
++ for name,content in [('Album/01.flac',b'fLaCalbum'),('Second/02.flac',b'fLaCsecond')]:
++  track=share/'media'/'music'/name
++  track.parent.mkdir(parents=True,exist_ok=True)
++  track.write_bytes(content)
++ (share/'media/music/Album/cover.jpg').write_bytes(b'fixture cover')
++ (share/'media/music/Remove').mkdir()
++ (share/'media/music/Remove/01.flac').write_bytes(b'fLaCowned')
++ (share/'media/music/Remove/02.flac').write_bytes(b'fLaCother')
++ (dest/'media/music/Remove').mkdir(parents=True)
++ (dest/'media/music/Remove/02.flac').write_bytes(b'fLaCother')
+  run_case('happy')
++ assert (dest/'media/music/Album/cover.jpg').read_bytes()==b'fixture cover'
++ assert not (dest/'media/music/Remove/01.flac').exists()
++ assert (dest/'media/music/Remove/02.flac').read_bytes()==b'fLaCother'
++ print('PASS original sidecar copied; verified download removed and manual file preserved')
++ assert (dest/'media/music/Album/01.flac').read_bytes()==b'fLaCalbum'
++ assert (dest/'media/music/Second/02.flac').read_bytes()==b'fLaCsecond'
++ assert (dest/'Offline mix [MA].m3u8').read_text().splitlines()==[
++  '#EXTM3U','media/music/Album/01.flac','media/music/Second/02.flac']
++ print('PASS Music Assistant originals and ordered native playlist on the card')
+  assert (dest/'Unowned.flac').read_bytes()==b'KEEP ME'
+  assert (dest/'Album/01.flac').read_bytes()==b'fLaCNEW CONTENT'
+  assert (dest/'Album/empty.txt').stat().st_size==0
+diff --git a/ui/tests/discshelf_lifecycle_test.py b/ui/tests/discshelf_lifecycle_test.py
+index 8bd8c25..af54d85 100644
+--- a/ui/tests/discshelf_lifecycle_test.py
++++ b/ui/tests/discshelf_lifecycle_test.py
+@@ -28,5 +28,5 @@ with tempfile.TemporaryDirectory() as d:
+  p=Path(d);(p/'t.c').write_text(c);sqlite=ui/'sqlite3.o'
+  if not sqlite.is_file():
+   sqlite=p/'sqlite.o';subprocess.run(['cc','-O0','-DSQLITE_THREADSAFE=1','-DSQLITE_OMIT_LOAD_EXTENSION','-c',str(ui/'sqlite3.c'),'-o',str(sqlite)],check=True)
+- subprocess.run(['cc','-g','-std=gnu11','-pthread','-fsanitize=address,undefined','-I'+str(ui),'-I'+str(ui/'vendor/libsmb2/include'),str(p/'t.c'),*[str(ui/'discshelf'/f) for f in ['engine.c','net.c','json.c','lifecycle.c','smb.c','connection.c']],str(ui/'md5.c'),str(sqlite),str(ui/'vendor/smb-build/libsmb2.a'),'-lm','-ldl','-o',str(p/'t')],check=True)
++ subprocess.run(['cc','-g','-std=gnu11','-pthread','-fsanitize=address,undefined','-I'+str(ui),'-I'+str(ui/'vendor/libsmb2/include'),str(p/'t.c'),*[str(ui/'discshelf'/f) for f in ['engine.c','net.c','json.c','lifecycle.c','smb.c','smb_publish.c','connection.c']],str(ui/'md5.c'),str(ui/'sendspin_crypto.c'),str(ui/'vendor/monocypher/monocypher.c'),str(ui/'vendor/monocypher/monocypher-ed25519.c'),str(sqlite),str(ui/'vendor/smb-build/libsmb2.a'),'-lm','-ldl','-o',str(p/'t')],check=True)
+  subprocess.run([str(p/'t')],check=True,env=dict(os.environ,ASAN_OPTIONS='detect_leaks=0'))
+diff --git a/ui/tests/host_render.c b/ui/tests/host_render.c
+index fa039c8..7b85e1b 100644
+--- a/ui/tests/host_render.c
++++ b/ui/tests/host_render.c
+@@ -15,6 +15,7 @@
+ #include "lvgl/src/misc/lv_timer_private.h"
+ #include "null_theme.h"
+ #include "screens.h"
++#include "ma_keys.h"
+ #include "lyrics_fx.h"
+ #include "onboarding.h"
+ #include "quicksettings.h"
+@@ -1178,6 +1179,171 @@ int main(int argc, char **argv){
+     /* Set before theme_init so website captures use the real Zune palette. */
+     if(getenv("SITE_ACCENT"))cfg_set_int_deferred("zune_accent",(int)strtoul(getenv("SITE_ACCENT"),NULL,16));
+     theme_init();
++    if(getenv("MA_BROWSER_PREVIEW")){
++        ma_keys_t keys = {0};
++        assert(ma_keys_event(&keys,250,1,10)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,0,30)==MA_KEY_NONE);
++        assert(ma_keys_expire(&keys,331)==MA_KEY_TOGGLE);
++        assert(ma_keys_event(&keys,250,1,350)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,0,370)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,1,420)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,0,450)==MA_KEY_NEXT);
++        assert(ma_keys_expire(&keys,1000)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,251,1,1100)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,251,0,1140)==MA_KEY_UP);
++        assert(ma_keys_event(&keys,252,1,1200)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,252,0,1900)==MA_KEY_PREVIOUS);
++        assert(ma_keys_event(&keys,262,1,1950)==MA_KEY_PREVIOUS);
++        assert(ma_keys_event(&keys,263,1,1960)==MA_KEY_NEXT);
++        assert(ma_keys_event(&keys,265,1,2000)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,1,2100)==MA_KEY_NONE);
++        assert(ma_keys_expire(&keys,4099)==MA_KEY_NONE);
++        assert(ma_keys_expire(&keys,4100)==MA_KEY_OPEN_MUSIC);
++        assert(ma_keys_expire(&keys,4300)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,0,4320)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,1,5000)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,250,0,7040)==MA_KEY_OPEN_MUSIC);
++        assert(ma_keys_event(&keys,268,1,7050)==MA_KEY_NONE);
++        keys=(ma_keys_t){0};
++        assert(ma_keys_event(&keys,268,1,7300)==MA_KEY_OPEN_MUSIC);
++        assert(ma_keys_event(&keys,268,2,7350)==MA_KEY_NONE);
++        assert(ma_keys_event(&keys,268,0,7400)==MA_KEY_NONE);
++        sd_io_init(media_local); assert(sd_io_resume());
++        const char *address=getenv("MA_BROWSER_SERVER");
++        if(address) assert(!cfg_set_str("ma_browser_host",address));
++        cfg_set_str_deferred("ma_preferred_output","Test speaker");
++        screen_set_anim(0);
++        screens_init();
++        assert(ma_browser_shortcut());
++        assert(screen_current()==SCR_MA_BROWSER);
++        lv_obj_t *remote=screen_get_root(SCR_MA_BROWSER);
++        const char *page=getenv("MA_BROWSER_PREVIEW");
++        for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++        assert(find_visible_text(remote,address?"Output: Test speaker":"Import token from SD"));
++        if(address && strcmp(page,"home")){
++            const char *entry_text=!strcmp(page,"Output") ? "Output: Test speaker" :
++                                   (!strcmp(page,"Tracks") || !strcmp(page,"Now Playing") ||
++                                    !strcmp(page,"Album Download")) ? "Albums" :
++                                   !strcmp(page,"Playlist Download") ? "Playlists" : page;
++            const char *first="M\xc3\xbasica \xf0\x9f\x8e\xb5";
++            lv_obj_t *entry=find_visible_text(remote,entry_text);
++            assert(entry);
++            lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++            for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++            if(!strcmp(page,"Albums") || !strcmp(page,"Playlists") || !strcmp(page,"Radio"))
++                assert(find_visible_text(remote,first));
++            if(!strcmp(page,"Albums")){
++                entry=find_visible_text(remote,first);assert(entry);
++                lv_obj_t *row=lv_obj_get_parent(entry), *image=NULL;
++                for(uint32_t i=0;i<lv_obj_get_child_count(row);i++){
++                    lv_obj_t *child=lv_obj_get_child(row,i);
++                    if(lv_obj_check_type(child,&lv_image_class))image=child;
++                }
++                assert(image && lv_image_get_src(image));
++                assert(lv_obj_get_width(image)==32 && lv_obj_get_height(image)==32);
++            }
++            if(!strcmp(page,"Output")) assert(find_visible_text(remote,"Snowsky Disc"));
++            if(!strcmp(page,"Search")) assert(find_visible_text(remote,"Enter search"));
++            if(!strcmp(page,"Setup")) assert(find_visible_text(remote,"File login"));
++            if(!strcmp(page,"Artists")){
++                entry=find_visible_text(remote,first); assert(entry);
++                lv_obj_t *list=lv_obj_get_parent(lv_obj_get_parent(entry));
++                assert(lv_obj_get_scroll_bottom(list)>0);
++                assert(!find_visible_text(remote,"More"));
++                lv_obj_scroll_to_y(list,330,LV_ANIM_OFF);
++                for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++                assert(lv_obj_get_scroll_y(list)==330);
++                lv_obj_scroll_to_y(list,550,LV_ANIM_OFF);
++                for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++                assert(find_visible_text(remote,"Library item 14"));
++                lv_obj_scroll_to_y(list,0,LV_ANIM_OFF);
++                nav_wait(200);
++                entry=find_visible_text(remote,first); assert(entry);
++                lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++                assert(find_visible_text(remote,"Library item 2"));
++                lv_obj_t *art=lv_obj_get_child(remote,0);
++                assert(lv_obj_check_type(art,&lv_image_class) && lv_image_get_src(art));
++            }
++            if(!strcmp(page,"Playlist Download") || !strcmp(page,"Album Download")){
++                entry=find_visible_text(remote,first); assert(entry);
++                lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                nav_wait(40);
++                entry=find_visible_text(remote,"Download"); assert(entry);
++                lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++                assert(screen_current()==SCR_MA_BROWSER && kbinput_active());
++                kbinput_cancel();
++            }
++            if(!strcmp(page,"Tracks") || !strcmp(page,"Now Playing")){
++                entry=find_visible_text(remote,first); assert(entry);
++                lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                for(int i=0;i<20;i++){nav_wait(40);usleep(12000);}
++                assert(find_visible_text(remote,"Download"));
++                lv_obj_t *backdrop=lv_obj_get_child(remote,0);
++                assert(lv_obj_check_type(backdrop,&lv_image_class) && lv_image_get_src(backdrop));
++                assert(lv_obj_get_style_opa(backdrop,0)==LV_OPA_40);
++                entry=find_visible_text(remote,!strcmp(page,"Tracks") ? "Tracks" : "Play now"); assert(entry);
++                lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                for(int i=0;i<30;i++){nav_wait(40);usleep(10000);}
++                if(!strcmp(page,"Tracks")){
++                    backdrop=lv_obj_get_child(remote,0);
++                    assert(lv_obj_check_type(backdrop,&lv_image_class) && lv_image_get_src(backdrop));
++                    entry=find_visible_text(remote,"Library item 2"); assert(entry);
++                    lv_obj_send_event(lv_obj_get_parent(entry),LV_EVENT_CLICKED,NULL);
++                    for(int i=0;i<30;i++){ nav_wait(40); usleep(10000); }
++                    assert(screen_current()==(th_disco_family()||th_null()?SCR_HOME:SCR_NOWPLAYING));
++                    screen_back();
++                    nav_wait(100);
++                    assert(screen_current()==SCR_MA_BROWSER);
++                    assert(find_visible_text(remote,"Library item 2"));
++                    assert(!ma_browser_playing_swipe(28,90,5,200,45,0));
++                    assert(!ma_browser_playing_swipe(330,-90,70,200,45,0));
++                    assert(ma_browser_playing_swipe(330,-92,8,200,45,0));
++                    assert(screen_current()==(th_disco_family()||th_null()?SCR_HOME:SCR_NOWPLAYING));
++                    screen_back();
++                    nav_wait(100);
++                    assert(screen_current()==SCR_MA_BROWSER);
++                    assert(find_visible_text(remote,"Library item 2"));
++                    assert(ma_browser_playing_swipe(25,91,8,200,45,1));
++                }
++                else{
++                    assert(screen_current()==(th_disco_family()||th_null()?SCR_HOME:SCR_NOWPLAYING));
++                    track_state_t state; ipc_get_state(&state);
++                    assert(!strcmp(state.title,"Song") && !strcmp(state.artist,"Artist"));
++                    assert(!strcmp(state.album,"Album") && state.duration_ms==183000 && state.state==2);
++                    assert(!strncmp(state.path,"/tmp/.mab-art-",13));
++                    ui_update(&state);
++                    int art=0;
++                    for(int i=0;i<200&&!art;i++){
++                        ui_art_poll(NULL);
++                        art=ui_current_cover_dsc()!=NULL;
++                        usleep(10000);
++                    }
++                    assert(art && state.volume==36);
++                    home_set_now_playing(state.title,state.artist,ui_current_accent(),true);
++                    assert(ui_transport_command("0201000C0000")==0);
++                    assert(ui_set_volume(48)==0);
++                    assert(ma_browser_control("louder",0)==0);
++                    assert(ma_browser_can_download_current());
++                    screen_back();
++                    nav_wait(100);
++                    assert(screen_current()==SCR_MA_BROWSER);
++                    assert(find_visible_text(remote,"Play now"));
++                    lv_obj_t *playing=find_visible_text(remote,"Now playing");
++                    assert(playing);
++                    lv_obj_send_event(lv_obj_get_parent(playing),LV_EVENT_CLICKED,NULL);
++                    nav_wait(100);
++                    assert(screen_current()==(th_disco_family()||th_null()?SCR_HOME:SCR_NOWPLAYING));
++                    ipc_get_state(&state);
++                    assert(!strcmp(state.title,"Song"));
++                    for(int i=0;i<20;i++){nav_wait(40);usleep(10000);}
++                }
++            }
++            if(!strcmp(page,"Queue")) assert(find_visible_text(remote,"Song"));
++        }
++        goto render;
++    }
+     if(!strcmp(argv[3],"lyrics-motion")){review_lyrics_motion(argv[5]);return 0;}
+     if(!strcmp(argv[3],"theme-retirement")){
+         int requested=atoi(argv[1]),expected=theme_preset_available(requested)?requested:THEME_PRESET_DISCO;
+diff --git a/ui/tests/ma_browser_api_test.py b/ui/tests/ma_browser_api_test.py
+new file mode 100644
+index 0000000..cb196f3
+--- /dev/null
++++ b/ui/tests/ma_browser_api_test.py
+@@ -0,0 +1,227 @@
++#!/usr/bin/env python3
++"""Exercise the native client against Music Assistant 2.10-shaped HTTP replies."""
++import ctypes as c
++import json
++import pathlib
++import subprocess
++import struct
++import tempfile
++import threading
++import zlib
++from http.server import BaseHTTPRequestHandler, HTTPServer
++
++UI = pathlib.Path(__file__).resolve().parents[1]
++PAGE = 12
++
++
++class Request(c.Structure):
++    _fields_ = [
++        ("server", c.c_char * 32), ("token", c.c_char * 1024), ("operation", c.c_int),
++        ("player", c.c_char * 160), ("media", c.c_char * 512), ("search", c.c_char * 256),
++        ("provider", c.c_char * 160), ("offset", c.c_uint),
++    ]
++
++
++class Item(c.Structure):
++    _fields_ = [
++        ("title", c.c_char * 160), ("id", c.c_char * 512),
++        ("item_id", c.c_char * 160), ("provider", c.c_char * 160),
++        ("subtitle", c.c_char * 96), ("folder", c.c_char * 512), ("image_id", c.c_char * 160),
++    ]
++
++
++class Result(c.Structure):
++    _fields_ = [
++        ("items", Item * PAGE), ("preferred", Item), ("count", c.c_uint),
++        ("more", c.c_int), ("error", c.c_char * 96), ("state", c.c_char * 24),
++        ("track", c.c_char * 160), ("artist", c.c_char * 160), ("album", c.c_char * 160),
++        ("image_id", c.c_char * 160), ("duration_ms", c.c_long), ("elapsed_ms", c.c_long),
++        ("elapsed_updated", c.c_double), ("volume", c.c_int),
++    ]
++
++
++class MusicAssistant(BaseHTTPRequestHandler):
++    calls = []
++
++    def do_GET(self):
++        if self.path != "/imageproxy/example_art?size=256":
++            self.send_error(404)
++            return
++        if self.headers.get("Authorization") != "Bearer fixture-token":
++            self.send_error(401)
++            return
++
++        def chunk(name, data):
++            return struct.pack("!I", len(data)) + name + data + struct.pack("!I", zlib.crc32(name + data))
++
++        w = h = 96
++        raw = b"".join(
++            b"\0" + bytes(component for x in range(w) for component in (40 + x * 2, 70 + y, 190 - x))
++            for y in range(h)
++        )
++        body = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack("!2I5B", w, h, 8, 2, 0, 0, 0))
++                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
++        self.send_response(200)
++        self.send_header("Content-Type", "image/png")
++        self.send_header("Content-Length", str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def do_POST(self):
++        assert self.path == "/api"
++        if self.headers.get("Authorization") != "Bearer fixture-token":
++            self.send_error(401)
++            return
++        call = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
++        self.calls.append(call)
++        command = call["command"]
++        if command.endswith("/library_items") or command.endswith(("/album_tracks", "/playlist_tracks", "/artist_albums")):
++            start = call["args"].get("offset", 0)
++            end = min(start + PAGE + 1, PAGE * 3 + 1) if command.endswith("/library_items") else PAGE + 1
++            reply = [
++                {"name": "Música 🎵" if i == 0 else f"Library item {i + 1}",
++                 "uri": f"library://album/{i}", "item_id": str(i), "provider": "library",
++                 "artists": [{"name": "Fixture Artist"}],
++                 "metadata": {"images": [{"type": "thumb", "proxy_id": "example_art"}]},
++                 "provider_mappings": [{"provider_domain": "filesystem_local",
++                                        "url": f"albums/Fixture Artist/Album {i}",
++                                        "item_id": f"albums/Fixture Artist/Track {i}.flac"}]}
++                for i in range(start, end)
++            ]
++        elif command == "players/all":
++            reply = [
++                {"name": f"Player {i}" if i else "Snowsky Disc", "player_id": f"speaker-{i}"}
++                for i in range(PAGE)
++            ] + [{"name": "Test speaker", "player_id": "test-speaker"}]
++        elif command == "player_queues/get":
++            reply = {"state": "playing", "elapsed_time": 7.25, "current_item": {
++                "name": "Song", "duration": 183, "image": {"proxy_id": "example_art"},
++                "media_item": {"artists": [{"name": "Artist"}], "album": {"name": "Album"}},
++            }}
++        elif command == "players/get":
++            reply = {"volume_level": 30}
++        elif command == "player_queues/items":
++            reply = [{"name": "Song"}]
++        else:
++            reply = None
++        body = json.dumps(reply).encode()
++        self.send_response(200)
++        self.send_header("Content-Type", "application/json")
++        self.send_header("Content-Length", str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def log_message(self, *_args):
++        pass
++
++
++def main():
++    with tempfile.TemporaryDirectory() as temporary:
++        library = pathlib.Path(temporary) / "ma_browser.so"
++        subprocess.run([
++            "cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
++            str(UI / "ma_browser_api.c"), "-o", str(library),
++        ], check=True)
++        api = c.CDLL(str(library))
++        api.mab_request.argtypes = [c.POINTER(Request), c.POINTER(Result)]
++        api.mab_request.restype = None
++        api.mab_music_path.argtypes = [c.c_char_p, c.c_char_p, c.c_size_t]
++        target = b"media/music/Example Artist/Example Album/01 Track.flac"
++        destination = c.create_string_buffer(600)
++        for relative in (target, target[len(b"media/music/"):]):
++            assert api.mab_music_path(relative, destination, len(destination))
++            assert destination.value == target
++        assert not api.mab_music_path(b"../other.flac", destination, len(destination))
++        api.mab_valid_server.argtypes = [c.c_char_p]
++        api.mab_image_fetch.argtypes = [c.POINTER(Request), c.c_char_p, c.POINTER(c.c_size_t)]
++        api.mab_image_fetch.restype = c.c_void_p
++        c.CDLL(None).free.argtypes = [c.c_void_p]
++        assert not api.mab_valid_server(b"example.com")
++        assert not api.mab_valid_server(b"192.168.0.1:80\r\n")
++        assert api.mab_valid_server(b"192.168.1.10:8095")
++        assert api.mab_valid_server(b"100.64.0.10:8095")
++
++        with HTTPServer(("127.0.0.1", 0), MusicAssistant) as server:
++            thread = threading.Thread(target=server.serve_forever, daemon=True)
++            thread.start()
++            try:
++                req = Request(f"127.0.0.1:{server.server_port}".encode(), b"fixture-token")
++                reply = Result()
++                req.search = b'A "quoted" name'
++                for operation, media_type in enumerate(("albums", "playlists", "radios")):
++                    req.operation = operation
++                    api.mab_request(c.byref(req), c.byref(reply))
++                    assert not reply.error and reply.count == PAGE and reply.more
++                    assert reply.items[0].image_id == b"example_art"
++                    assert reply.items[0].title.decode() == "Música 🎵"
++                    if operation != 2:
++                        assert reply.items[0].item_id == b"0" and reply.items[0].provider == b"library"
++                    if operation == 0:
++                        assert reply.items[0].folder == b"albums/Fixture Artist/Album 0"
++                    call = MusicAssistant.calls[-1]
++                    assert call["command"] == f"music/{media_type}/library_items"
++                    assert call["args"]["search"] == req.search.decode()
++                    assert call["args"]["limit"] == PAGE + 1
++
++                req.operation, req.offset, req.media, req.provider = 3, PAGE, b"12", b"library"
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and reply.count == 1 and reply.items[0].id.endswith(b"/12")
++                assert MusicAssistant.calls[-1]["args"] == {
++                    "item_id": "12", "provider_instance_id_or_domain": "library",
++                }
++
++                req.operation, req.offset = 5, 0
++                req.search = b"Test speaker"
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and reply.count == PAGE and reply.more
++                assert reply.preferred.id == b"test-speaker"
++                req.offset = PAGE
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert reply.count == 1 and reply.items[0].id == b"test-speaker"
++
++                req.operation, req.player = 6, b"test-speaker"
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and (reply.state, reply.track, reply.artist) == (b"playing", b"Song", b"Artist")
++                assert reply.image_id == b"example_art"
++                assert (reply.album, reply.elapsed_ms, reply.duration_ms) == (b"Album", 7250, 183000)
++                size = c.c_size_t()
++                image = api.mab_image_fetch(c.byref(req), reply.image_id, c.byref(size))
++                assert image and size.value > 8 and c.string_at(image, 8) == b"\x89PNG\r\n\x1a\n"
++                c.CDLL(None).free(image)
++                assert not api.mab_image_fetch(c.byref(req), b"../invalid", c.byref(size))
++
++                req.operation, req.offset = 16, 0
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and reply.items[0].provider == b"library"
++                assert MusicAssistant.calls[-1]["command"] == "music/artists/library_items"
++                req.operation = 17
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and MusicAssistant.calls[-1]["command"] == "music/tracks/library_items"
++                req.operation, req.media = 18, b"artist-id"
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and MusicAssistant.calls[-1]["command"] == "music/artists/artist_albums"
++
++                for operation, option in ((8, "replace"), (9, "add")):
++                    req.operation, req.media = operation, b"library://album/12"
++                    api.mab_request(c.byref(req), c.byref(reply))
++                    assert not reply.error
++                    assert MusicAssistant.calls[-1]["args"] == {
++                        "queue_id": "test-speaker", "media": "library://album/12", "option": option,
++                    }
++                req.operation, req.offset = 15, 7
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert MusicAssistant.calls[-1]["args"] == {"queue_id": "test-speaker", "index": 7}
++                req.operation, req.offset = 19, 47
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert not reply.error and MusicAssistant.calls[-1]["args"] == {"queue_id": "test-speaker", "position": 47}
++                req.token = b"rejected-token"
++                api.mab_request(c.byref(req), c.byref(reply))
++                assert reply.error.startswith(b"Token rejected")
++            finally:
++                server.shutdown()
++                thread.join()
++    print("Music Assistant HTTP, artwork, search, browsing, output, queue and auth checks passed.")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/ui/theme.c b/ui/theme.c
+index 678b819..2f47f6b 100644
+--- a/ui/theme.c
++++ b/ui/theme.c
+@@ -1248,3 +1248,10 @@ int th_disco(void){return g_preset==THEME_PRESET_DISCO;}
+ int th_simple(void){return g_preset==THEME_PRESET_SIMPLE;}
+ int th_disco_family(void){return th_disco() || th_simple();}
+ int th_ringlike(void){return g_preset==THEME_PRESET_RING || g_preset==THEME_PRESET_DISCO || g_preset==THEME_PRESET_ZUNE || th_simple();}
++
++/* Terminal-style colors for the Music Assistant browsing surface. */
++lv_color_t theme_ma_chrome(enum ma_chrome_role role){
++    static const uint32_t dark[] = {0x101115, 0x161A21, 0xFF9EA6, 0x83CDEB};
++    static const uint32_t light[] = {0xF5F3F0, 0xE8E7E6, 0x883746, 0x235870};
++    return theme_color_from_rgb((theme_variant() ? light : dark)[role]);
++}
+diff --git a/ui/theme.h b/ui/theme.h
+index d05def3..fc31d7a 100644
+--- a/ui/theme.h
++++ b/ui/theme.h
+@@ -132,6 +132,8 @@ lv_color_t  theme_color(theme_color_role_t role);
+ lv_color_t theme_color_mix(lv_color_t foreground,lv_color_t background,uint8_t opacity);
+ lv_color_t  theme_color_from_rgb(uint32_t rgb);     /* runtime colours: album accent, user-picked RGB */
+ lv_color_t  theme_on_color(lv_color_t bg);          /* readable text on a fill of bg (ON_ACCENT, else black/white) */
++enum ma_chrome_role { MA_CHROME_CANVAS, MA_CHROME_SURFACE, MA_CHROME_AMBER, MA_CHROME_TEAL };
++lv_color_t theme_ma_chrome(enum ma_chrome_role role);
+ lv_color_t  theme_accent_from_rgb(uint32_t rgb);    /* an album/user ACCENT made readable on this variant's surfaces */
+ lv_color_t  theme_accent_from_hsv(uint16_t h, uint8_t s, uint8_t v);   /* a generated accent (no-art fallback), same fit */
+ uint32_t    theme_rgb(theme_color_role_t role);     /* the role's 0xRRGGBB (for code that stores RGB ints) */
+diff --git a/ui/ui.c b/ui/ui.c
+index dd8c122..ff8fde6 100644
+--- a/ui/ui.c
++++ b/ui/ui.c
+@@ -514,6 +514,12 @@ static void skip_pace_cb(lv_timer_t *t){
+ int ui_transport_command(const char *cmd)
+ {
+     if(!cmd) return -1;
++    if(ma_browser_remote_active()){
++        if(!strcmp(cmd, "0201000C0000")) return ma_browser_control("toggle", 0);
++        if(!strcmp(cmd, "0201000C0001")) return ma_browser_control("next", 0);
++        if(!strcmp(cmd, "0201000C0002")) return ma_browser_control("previous", 0);
++        return -1;
++    }
+     int skip = !strcmp(cmd, "0201000C0001") ? 1 : !strcmp(cmd, "0201000C0002") ? -1 : 0;
+     if(skip && !ma_controls() && (g_skip_pending != 0 || (g_skip_last && lv_tick_elaps(g_skip_last) < SKIP_GAP_MS))){
+         g_skip_pending += skip;
+diff --git a/ui/version.h b/ui/version.h
+index 82f1f4e..9fe8b1d 100644
+--- a/ui/version.h
++++ b/ui/version.h
+@@ -7,5 +7,5 @@
+ #define DISCO_NAME     "diskOS Disco!"
+ #define DISCO_VERSION  "3.7.2"    /* this fork's own release, shown in Settings > About */
+ /* Private test builds only: shown after the version in About ("Disco! 3.3.1 test5"). MUST be "" for a release. */
+-#define DISCO_TEST_LABEL ""
++#define DISCO_TEST_LABEL "community-ma"
+ #endif
+diff --git a/ui/vlist.c b/ui/vlist.c
+index 948398d..a0e3478 100644
+--- a/ui/vlist.c
++++ b/ui/vlist.c
+@@ -46,6 +46,13 @@ void vlist_follow(vlist_t *v){
+     window(v, i - AHEAD, i + rows + AHEAD);
+     lv_obj_update_layout(v->list);
+ }
++void vlist_extend(vlist_t *v, int n){
++    if(!v->active || n <= v->n) return;
++    v->n = n;
++    spacer_set(v, v->bot, v->n - v->last);
++    vlist_follow(v);
++    lv_obj_update_layout(v->list);
++}
+ void vlist_show(vlist_t *v, int i){
+     if(!v->active) return;
+     window(v, i - AHEAD, i + v->view_h / v->pitch + 1 + AHEAD);
+diff --git a/ui/vlist.h b/ui/vlist.h
+index 1542128..509bccc 100644
+--- a/ui/vlist.h
++++ b/ui/vlist.h
+@@ -15,6 +15,7 @@ typedef struct {
+ /* the list must already hold any leading header rows (lead = their total height incl. gaps) */
+ void vlist_begin(vlist_t *v, lv_obj_t *list, int n, int row_h, int gap, int lead, int view_h, vlist_add_cb add);
+ void vlist_end(vlist_t *v);                    /* forget the window (call before lv_obj_clean of the list) */
++void vlist_extend(vlist_t *v, int n);         /* append records without moving the viewport */
+ void vlist_follow(vlist_t *v);                 /* from the list's LV_EVENT_SCROLL */
+ void vlist_show(vlist_t *v, int i);            /* make row i exist and scroll it into view */
+ #endif
